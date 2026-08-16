@@ -2,41 +2,107 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+
 <title>VANTEX — Beyond Discovery</title>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
 
-*{box-sizing:border-box;margin:0;padding:0}
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
 
-html,body{
-  width:100%;
-  min-height:100%;
+html{
   background:#000;
+  scroll-behavior:smooth;
 }
 
 body{
+  background:#000;
   color:#fff;
-  font-family:Inter,sans-serif;
+  font-family:Inter,Arial,sans-serif;
   overflow-x:hidden;
   cursor:none;
 }
 
-canvas{
+/* =========================
+   LOADER
+========================= */
+
+.loader{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  transition:
+    opacity .8s ease,
+    visibility .8s ease;
+}
+
+.loader.hide{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+
+.loaderLogo{
+  font-family:"Space Grotesk";
+  font-size:clamp(55px,11vw,150px);
+  letter-spacing:.12em;
+  font-weight:500;
+}
+
+.loaderText{
+  margin-top:22px;
+  color:#555;
+  font-size:9px;
+  letter-spacing:.35em;
+  text-transform:uppercase;
+}
+
+.loaderBar{
+  width:220px;
+  height:1px;
+  background:#222;
+  margin-top:20px;
+  overflow:hidden;
+}
+
+.loaderFill{
+  width:0;
+  height:100%;
+  background:#fff;
+  animation:loading 2.1s ease forwards;
+}
+
+@keyframes loading{
+  from{width:0}
+  to{width:100%}
+}
+
+/* =========================
+   CANVAS
+========================= */
+
+#space{
   position:fixed;
   inset:0;
   width:100%;
   height:100%;
+  z-index:0;
   display:block;
 }
 
-#ui{
-  position:fixed;
-  inset:0;
-  z-index:10;
-  pointer-events:none;
-}
+/* =========================
+   GRAIN
+========================= */
 
 #grain{
   position:fixed;
@@ -46,6 +112,10 @@ canvas{
   opacity:.045;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+/* =========================
+   CURSOR
+========================= */
 
 #cursor{
   position:fixed;
@@ -63,63 +133,20 @@ canvas{
   position:fixed;
   width:42px;
   height:42px;
-  border:1px solid rgba(255,255,255,.5);
+  border:1px solid rgba(255,255,255,.45);
   border-radius:50%;
   transform:translate(-50%,-50%);
   z-index:99;
   pointer-events:none;
-  transition:.3s ease;
+  transition:
+    width .3s ease,
+    height .3s ease,
+    border-color .3s ease;
 }
 
-.loader{
-  position:fixed;
-  inset:0;
-  z-index:200;
-  background:#000;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  transition:opacity 1.2s,visibility 1.2s;
-}
-
-.loader.off{
-  opacity:0;
-  visibility:hidden;
-}
-
-.loader-logo{
-  font-family:"Space Grotesk";
-  font-size:clamp(55px,11vw,150px);
-  letter-spacing:.12em;
-  font-weight:500;
-}
-
-.loader-sub{
-  color:#555;
-  font-size:9px;
-  letter-spacing:.35em;
-  text-transform:uppercase;
-  margin-top:25px;
-}
-
-.loader-bar{
-  width:220px;
-  height:1px;
-  background:#222;
-  margin-top:20px;
-}
-
-.loader-fill{
-  width:0;
-  height:100%;
-  background:#fff;
-  animation:loading 2.5s cubic-bezier(.7,0,.2,1) forwards;
-}
-
-@keyframes loading{
-  to{width:100%}
-}
+/* =========================
+   HEADER
+========================= */
 
 header{
   position:fixed;
@@ -157,8 +184,8 @@ nav a{
   font-size:9px;
   letter-spacing:.25em;
   text-transform:uppercase;
-  pointer-events:auto;
   transition:.3s;
+  pointer-events:auto;
 }
 
 nav a:hover{
@@ -183,9 +210,14 @@ nav a:hover{
   box-shadow:0 0 12px #fff;
 }
 
+/* =========================
+   HERO
+========================= */
+
 .hero{
   height:150vh;
   position:relative;
+  z-index:3;
 }
 
 .heroText{
@@ -216,7 +248,7 @@ nav a:hover{
 }
 
 .hero p{
-  width:350px;
+  width:360px;
   margin-top:38px;
   color:#777;
   font-size:12px;
@@ -241,6 +273,10 @@ nav a:hover{
   background:linear-gradient(#fff,transparent);
   margin-top:15px;
 }
+
+/* =========================
+   SECTIONS
+========================= */
 
 .panel{
   position:relative;
@@ -284,6 +320,10 @@ nav a:hover{
   line-height:1.9;
 }
 
+/* =========================
+   RESEARCH
+========================= */
+
 .research{
   min-height:160vh;
 }
@@ -313,6 +353,10 @@ nav a:hover{
   color:#ddd;
   font-weight:400;
 }
+
+/* =========================
+   CONTACT
+========================= */
 
 .contact{
   min-height:100vh;
@@ -361,6 +405,10 @@ nav a:hover{
   transform:translateY(-4px);
 }
 
+/* =========================
+   FOOTER
+========================= */
+
 footer{
   position:relative;
   z-index:5;
@@ -373,15 +421,41 @@ footer{
   letter-spacing:.18em;
 }
 
+footer a{
+  color:#666;
+  text-decoration:none;
+}
+
+footer a:hover{
+  color:#fff;
+}
+
+/* =========================
+   MOBILE
+========================= */
+
 @media(max-width:800px){
-  body{cursor:auto}
-  #cursor,#cursorRing{display:none}
 
-  nav{display:none}
+  body{
+    cursor:auto;
+  }
 
-  header{height:70px}
+  #cursor,
+  #cursorRing{
+    display:none;
+  }
 
-  .status{display:none}
+  nav{
+    display:none;
+  }
+
+  header{
+    height:70px;
+  }
+
+  .status{
+    display:none;
+  }
 
   .heroText{
     left:7vw;
@@ -420,44 +494,80 @@ footer{
 
 <body>
 
-<div class="loader">
-  <div class="loader-logo">VANTEX</div>
-  <div class="loader-sub">Initializing Reality Engine</div>
-  <div class="loader-bar">
-    <div class="loader-fill"></div>
+<!-- LOADER -->
+
+<div class="loader" id="loader">
+
+  <div class="loaderLogo">
+    VANTEX
   </div>
+
+  <div class="loaderText">
+    Initializing Reality Engine
+  </div>
+
+  <div class="loaderBar">
+    <div class="loaderFill"></div>
+  </div>
+
 </div>
+
+<!-- VISUAL LAYER -->
+
+<canvas id="space"></canvas>
+
+<div id="grain"></div>
 
 <div id="cursor"></div>
 <div id="cursorRing"></div>
-<div id="grain"></div>
 
-<div id="ui">
+
+<!-- HEADER -->
 
 <header>
-  <div class="logo">VANTEX<span>®</span></div>
+
+  <div class="logo">
+    VANTEX<span>®</span>
+  </div>
 
   <nav>
-    <a href="#origin">Origin</a>
-    <a href="#research">Research</a>
-    <a href="#contact">Contact</a>
+
+    <a href="#origin">
+      Origin
+    </a>
+
+    <a href="#research">
+      Research
+    </a>
+
+    <a href="#contact">
+      Contact
+    </a>
+
   </nav>
 
   <div class="status">
-    <i></i>
-    System Online
-  </div>
-</header>
 
-</div>
+    <i></i>
+
+    System Online
+
+  </div>
+
+</header>
 
 
 <main>
 
+<!-- HERO -->
+
 <section class="hero">
 
   <div class="heroText">
-    <div class="kicker">VANTEX / Advanced Science Division</div>
+
+    <div class="kicker">
+      VANTEX / Advanced Science Division
+    </div>
 
     <h1>
       <b>BEYOND</b><br>
@@ -468,6 +578,7 @@ footer{
       An experimental journey through matter,
       energy, intelligence and the unknown.
     </p>
+
   </div>
 
   <div class="scroll">
@@ -477,22 +588,35 @@ footer{
 </section>
 
 
-<section class="panel" id="origin">
+<!-- ORIGIN -->
+
+<section
+  class="panel"
+  id="origin"
+>
 
   <div class="panelInner">
 
-    <div class="number">01 / ORIGIN</div>
+    <div class="number">
+      01 / ORIGIN
+    </div>
 
     <h2 class="title">
+
       REALITY<br>
+
       IS <dim>DEEPER</dim><br>
+
       THAN IT LOOKS.
+
     </h2>
 
     <p class="copy">
-      VANTEX explores the systems hidden beneath
+
+      VANTEX explores systems hidden beneath
       observable reality — searching for patterns
       connecting physics, biology and computation.
+
     </p>
 
   </div>
@@ -500,29 +624,42 @@ footer{
 </section>
 
 
-<section class="panel research" id="research">
+<!-- RESEARCH -->
+
+<section
+  class="panel research"
+  id="research"
+>
 
   <div class="panelInner">
 
-    <div class="number">02 / RESEARCH</div>
+    <div class="number">
+      02 / RESEARCH
+    </div>
 
     <div class="researchGrid">
 
       <div>
 
         <h2 class="title">
+
           QUANTUM<br>
+
           <dim>FRONTIER.</dim>
+
         </h2>
 
         <p class="copy">
+
           At the smallest scales, conventional
           intuition breaks apart. VANTEX investigates
           the structures that emerge beyond the
           familiar boundaries of observation.
+
         </p>
 
       </div>
+
 
       <div class="specs">
 
@@ -560,17 +697,29 @@ footer{
 </section>
 
 
-<section class="panel contact" id="contact">
+<!-- CONTACT -->
+
+<section
+  class="panel contact"
+  id="contact"
+>
 
   <div>
 
-    <div class="number">03 / THE NEXT VARIABLE</div>
+    <div class="number">
+      03 / THE NEXT VARIABLE
+    </div>
 
     <h2>
+
       <b>WHAT</b><br>
+
       COMES<br>
+
       NEXT?
+
     </h2>
+
 
     <div class="buttons">
 
@@ -578,16 +727,17 @@ footer{
         class="button"
         href="mailto:kyrozenox80@gmail.com"
       >
-        Email VANTEX
+        EMAIL VANTEX
       </a>
+
 
       <a
         class="button"
         href="https://www.instagram.com/crimson.shogunx/"
         target="_blank"
-        rel="noopener"
+        rel="noopener noreferrer"
       >
-        Instagram
+        INSTAGRAM
       </a>
 
     </div>
@@ -599,565 +749,165 @@ footer{
 </main>
 
 
+<!-- FOOTER -->
+
 <footer>
-  <span>VANTEX® — ADVANCED SCIENCE</span>
-  <span>EXPERIMENTAL SYSTEM / 2026</span>
-  <span>CRIMSON.SHOGUNX</span>
+
+  <span>
+    VANTEX® — ADVANCED SCIENCE
+  </span>
+
+  <span>
+
+    <a
+      href="mailto:kyrozenox80@gmail.com"
+    >
+      KYROZENOX80@GMAIL.COM
+    </a>
+
+  </span>
+
+  <span>
+
+    <a
+      href="https://www.instagram.com/crimson.shogunx/"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      @CRIMSON.SHOGUNX
+    </a>
+
+  </span>
+
 </footer>
 
 
-<script type="module">
+<script>
 
-import * as THREE from
-"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+/* =====================================================
+   SAFE LOADER
+   Loader can NEVER permanently trap the user
+===================================================== */
 
-import {EffectComposer}
-from
-"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js";
+(function(){
 
-import {RenderPass}
-from
-"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/RenderPass.js";
+  const loader =
+    document.getElementById("loader");
 
-import {UnrealBloomPass}
-from
-"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js";
+  function hideLoader(){
+
+    if(!loader) return;
+
+    loader.classList.add("hide");
+
+  }
+
+  window.addEventListener(
+    "load",
+    function(){
+
+      setTimeout(
+        hideLoader,
+        900
+      );
+
+    }
+  );
+
+  /* absolute safety fallback */
+
+  setTimeout(
+    hideLoader,
+    4000
+  );
+
+})();
 
 
 /* =====================================================
-   CORE
+   CANVAS
 ===================================================== */
 
-const scene = new THREE.Scene();
+const canvas =
+document.getElementById("space");
 
-scene.fog = new THREE.FogExp2(
-  0x000204,
-  .018
-);
-
-const camera = new THREE.PerspectiveCamera(
-  55,
-  innerWidth/innerHeight,
-  .1,
-  2000
-);
-
-camera.position.set(
-  0,
-  0,
-  10
-);
-
-
-const renderer =
-new THREE.WebGLRenderer({
-  antialias:true,
-  alpha:true,
-  powerPreference:"high-performance"
+const ctx =
+canvas.getContext("2d",{
+  alpha:true
 });
 
-renderer.setSize(
-  innerWidth,
-  innerHeight
+
+let width =
+canvas.width =
+innerWidth;
+
+let height =
+canvas.height =
+innerHeight;
+
+let dpr =
+Math.min(
+  window.devicePixelRatio || 1,
+  2
 );
 
-renderer.setPixelRatio(
-  Math.min(devicePixelRatio,2)
-);
+canvas.width =
+width*dpr;
 
-renderer.toneMapping =
-THREE.ACESFilmicToneMapping;
+canvas.height =
+height*dpr;
 
-renderer.toneMappingExposure = 1.1;
+canvas.style.width =
+width+"px";
 
-document.body.appendChild(
-  renderer.domElement
-);
+canvas.style.height =
+height+"px";
+
+ctx.scale(dpr,dpr);
 
 
 /* =====================================================
-   BLOOM
+   STAR / PARTICLE SYSTEM
 ===================================================== */
 
-const composer =
-new EffectComposer(renderer);
+const stars = [];
 
-const renderPass =
-new RenderPass(
-  scene,
-  camera
-);
+const STAR_COUNT =
+window.innerWidth < 700
+? 900
+: 1800;
 
-composer.addPass(
-  renderPass
-);
-
-const bloom =
-new UnrealBloomPass(
-  new THREE.Vector2(
-    innerWidth,
-    innerHeight
-  ),
-  .75,
-  .7,
-  .05
-);
-
-composer.addPass(
-  bloom
-);
-
-
-/* =====================================================
-   LIGHTS
-===================================================== */
-
-const ambient =
-new THREE.AmbientLight(
-  0xffffff,
-  .12
-);
-
-scene.add(ambient);
-
-const mainLight =
-new THREE.PointLight(
-  0xa8d7ff,
-  70,
-  80
-);
-
-mainLight.position.set(
-  3,3,8
-);
-
-scene.add(mainLight);
-
-const secondLight =
-new THREE.PointLight(
-  0xffffff,
-  45,
-  50
-);
-
-secondLight.position.set(
-  -6,-2,-4
-);
-
-scene.add(secondLight);
-
-
-/* =====================================================
-   MASTER WORLD
-===================================================== */
-
-const world =
-new THREE.Group();
-
-scene.add(world);
-
-
-/* =====================================================
-   PARTICLE UNIVERSE
-===================================================== */
-
-const particleCount = 9000;
-
-const particlePositions =
-new Float32Array(
-  particleCount*3
-);
 
 for(
   let i=0;
-  i<particleCount;
+  i<STAR_COUNT;
   i++
 ){
 
-  const radius =
-  5 +
-  Math.random()*45;
+  stars.push({
 
-  const theta =
-  Math.random()*Math.PI*2;
+    x:
+      (Math.random()-.5)
+      *width*2,
 
-  const phi =
-  Math.acos(
-    2*Math.random()-1
-  );
+    y:
+      (Math.random()-.5)
+      *height*2,
 
-  particlePositions[i*3] =
-  Math.sin(phi)*
-  Math.cos(theta)*
-  radius;
+    z:
+      Math.random()*2+0.2,
 
-  particlePositions[i*3+1] =
-  Math.sin(phi)*
-  Math.sin(theta)*
-  radius;
+    size:
+      Math.random()*1.5+.2,
 
-  particlePositions[i*3+2] =
-  Math.cos(phi)*
-  radius;
-}
+    speed:
+      Math.random()*.35+.05,
 
-const particleGeometry =
-new THREE.BufferGeometry();
+    alpha:
+      Math.random()*.8+.2
 
-particleGeometry.setAttribute(
-  "position",
-  new THREE.BufferAttribute(
-    particlePositions,
-    3
-  )
-);
-
-const particleMaterial =
-new THREE.PointsMaterial({
-  color:0x9bc9df,
-  size:.018,
-  transparent:true,
-  opacity:.7,
-  depthWrite:false,
-  blending:
-    THREE.AdditiveBlending
-});
-
-const universe =
-new THREE.Points(
-  particleGeometry,
-  particleMaterial
-);
-
-world.add(universe);
-
-
-/* =====================================================
-   CENTRAL QUANTUM CORE
-===================================================== */
-
-const coreGroup =
-new THREE.Group();
-
-world.add(coreGroup);
-
-const coreGeo =
-new THREE.IcosahedronGeometry(
-  1.15,
-  5
-);
-
-const coreMat =
-new THREE.MeshPhysicalMaterial({
-  color:0x101a24,
-  emissive:0x173a50,
-  emissiveIntensity:3,
-  metalness:.9,
-  roughness:.15,
-  transparent:true,
-  opacity:.96
-});
-
-const core =
-new THREE.Mesh(
-  coreGeo,
-  coreMat
-);
-
-coreGroup.add(core);
-
-
-/* =====================================================
-   ENERGY SHELLS
-===================================================== */
-
-for(let i=0;i<4;i++){
-
-  const geo =
-  new THREE.IcosahedronGeometry(
-    1.55+i*.38,
-    2
-  );
-
-  const mat =
-  new THREE.MeshBasicMaterial({
-    color:
-      i%2===0
-      ? 0x7dc7e8
-      : 0xffffff,
-    wireframe:true,
-    transparent:true,
-    opacity:.11
   });
 
-  const shell =
-  new THREE.Mesh(
-    geo,
-    mat
-  );
-
-  shell.userData.speed =
-    (i+1)*.002;
-
-  coreGroup.add(shell);
-}
-
-
-/* =====================================================
-   ORBITAL RINGS
-===================================================== */
-
-const rings=[];
-
-for(let i=0;i<7;i++){
-
-  const radius =
-    2.1 +
-    i*.42;
-
-  const geo =
-  new THREE.TorusGeometry(
-    radius,
-    .008,
-    8,
-    240
-  );
-
-  const mat =
-  new THREE.MeshBasicMaterial({
-    color:
-      i%2
-      ? 0x9fdcff
-      : 0xffffff,
-    transparent:true,
-    opacity:.3
-  });
-
-  const ring =
-  new THREE.Mesh(
-    geo,
-    mat
-  );
-
-  ring.rotation.x =
-    Math.random()*Math.PI;
-
-  ring.rotation.y =
-    Math.random()*Math.PI;
-
-  ring.rotation.z =
-    Math.random()*Math.PI;
-
-  ring.userData.speed =
-    .001 +
-    Math.random()*.004;
-
-  coreGroup.add(ring);
-
-  rings.push(ring);
-}
-
-
-/* =====================================================
-   ATOM PARTICLES
-===================================================== */
-
-const atomGroup =
-new THREE.Group();
-
-world.add(atomGroup);
-
-const atomParticles=[];
-
-const atomGeo =
-new THREE.SphereGeometry(
-  .045,
-  10,
-  10
-);
-
-for(let i=0;i<120;i++){
-
-  const mat =
-  new THREE.MeshBasicMaterial({
-    color:0xaee7ff
-  });
-
-  const p =
-  new THREE.Mesh(
-    atomGeo,
-    mat
-  );
-
-  const radius =
-    3 +
-    Math.random()*5;
-
-  const a =
-    Math.random()*
-    Math.PI*2;
-
-  const b =
-    Math.random()*
-    Math.PI*2;
-
-  p.position.set(
-    Math.cos(a)*radius,
-    Math.sin(a)*Math.cos(b)*radius*.5,
-    Math.sin(b)*radius
-  );
-
-  p.userData = {
-    angle:a,
-    radius,
-    speed:.1+
-      Math.random()*.4,
-    offset:
-      Math.random()*10
-  };
-
-  atomGroup.add(p);
-
-  atomParticles.push(p);
-}
-
-
-/* =====================================================
-   DNA STRUCTURE
-===================================================== */
-
-const dna =
-new THREE.Group();
-
-dna.position.set(
-  0,
-  -7,
-  -5
-);
-
-dna.rotation.z=.3;
-
-world.add(dna);
-
-const dnaPoints =
-new THREE.Group();
-
-dna.add(dnaPoints);
-
-const dnaMat =
-new THREE.MeshBasicMaterial({
-  color:0x87d9ff
-});
-
-const dnaMat2 =
-new THREE.MeshBasicMaterial({
-  color:0xffffff
-});
-
-for(let i=0;i<90;i++){
-
-  const y =
-    i*.085;
-
-  const angle =
-    i*.28;
-
-  const r=.72;
-
-  const a =
-  new THREE.Mesh(
-    new THREE.SphereGeometry(
-      .045,
-      8,
-      8
-    ),
-    dnaMat
-  );
-
-  const b =
-  new THREE.Mesh(
-    new THREE.SphereGeometry(
-      .045,
-      8,
-      8
-    ),
-    dnaMat2
-  );
-
-  a.position.set(
-    Math.cos(angle)*r,
-    y,
-    Math.sin(angle)*r
-  );
-
-  b.position.set(
-    Math.cos(angle+Math.PI)*r,
-    y,
-    Math.sin(angle+Math.PI)*r
-  );
-
-  dnaPoints.add(a);
-  dnaPoints.add(b);
-
-  if(i%4===0){
-
-    const lineGeo =
-    new THREE.BufferGeometry()
-      .setFromPoints([
-        a.position,
-        b.position
-      ]);
-
-    const line =
-    new THREE.Line(
-      lineGeo,
-      new THREE.LineBasicMaterial({
-        color:0x5e9bb2,
-        transparent:true,
-        opacity:.3
-      })
-    );
-
-    dnaPoints.add(line);
-  }
-}
-
-
-/* =====================================================
-   FLOATING SCIENTIFIC NODES
-===================================================== */
-
-const nodeGroup =
-new THREE.Group();
-
-world.add(nodeGroup);
-
-for(let i=0;i<100;i++){
-
-  const node =
-  new THREE.Mesh(
-    new THREE.SphereGeometry(
-      .025+
-      Math.random()*.04,
-      8,8
-    ),
-    new THREE.MeshBasicMaterial({
-      color:0xbce9ff
-    })
-  );
-
-  node.position.set(
-    (Math.random()-.5)*22,
-    (Math.random()-.5)*14,
-    (Math.random()-.5)*18
-  );
-
-  node.userData={
-    baseY:node.position.y,
-    offset:Math.random()*10
-  };
-
-  nodeGroup.add(node);
 }
 
 
@@ -1168,32 +918,33 @@ for(let i=0;i<100;i++){
 let mouseX=0;
 let mouseY=0;
 
-let smoothX=0;
-let smoothY=0;
+let smoothMouseX=0;
+let smoothMouseY=0;
 
 window.addEventListener(
   "mousemove",
-  e=>{
+  function(e){
 
     mouseX =
-      e.clientX/
-      innerWidth-
-      .5;
+      e.clientX/width-.5;
 
     mouseY =
-      e.clientY/
-      innerHeight-
-      .5;
+      e.clientY/height-.5;
 
-    document
-      .getElementById("cursor")
-      .style.left =
-      e.clientX+"px";
+    const cursor =
+      document.getElementById(
+        "cursor"
+      );
 
-    document
-      .getElementById("cursor")
-      .style.top =
-      e.clientY+"px";
+    if(cursor){
+
+      cursor.style.left =
+        e.clientX+"px";
+
+      cursor.style.top =
+        e.clientY+"px";
+
+    }
 
   }
 );
@@ -1203,300 +954,409 @@ window.addEventListener(
    CURSOR RING
 ===================================================== */
 
-const cursorRing =
+const ring =
 document.getElementById(
   "cursorRing"
 );
 
-let cursorX=0;
-let cursorY=0;
+let ringX=0;
+let ringY=0;
 
-window.addEventListener(
-  "mousemove",
-  e=>{
+function cursorLoop(){
 
-    cursorX +=
-      (e.clientX-cursorX)*.12;
+  ringX +=
+    (
+      mouseX*width+
+      width/2-
+      ringX
+    )*.12;
 
-    cursorY +=
-      (e.clientY-cursorY)*.12;
+  ringY +=
+    (
+      mouseY*height+
+      height/2-
+      ringY
+    )*.12;
 
-    cursorRing.style.left =
-      cursorX+"px";
+  ring.style.left =
+    ringX+"px";
 
-    cursorRing.style.top =
-      cursorY+"px";
-
-  }
-);
-
-
-/* =====================================================
-   SCROLL ENGINE
-===================================================== */
-
-let scrollTarget=0;
-let scrollCurrent=0;
-
-window.addEventListener(
-  "scroll",
-  ()=>{
-    scrollTarget =
-      window.scrollY;
-  }
-);
-
-
-/* =====================================================
-   ANIMATION
-===================================================== */
-
-const clock =
-new THREE.Clock();
-
-function animate(){
+  ring.style.top =
+    ringY+"px";
 
   requestAnimationFrame(
-    animate
+    cursorLoop
   );
-
-  const t =
-    clock.getElapsedTime();
-
-  scrollCurrent +=
-    (
-      scrollTarget-
-      scrollCurrent
-    )*.045;
-
-  smoothX +=
-    (mouseX-smoothX)*.035;
-
-  smoothY +=
-    (mouseY-smoothY)*.035;
-
-
-  /* WORLD ROTATION */
-
-  world.rotation.y =
-    smoothX*.22;
-
-  world.rotation.x =
-    smoothY*.08;
-
-
-  /* PARTICLES */
-
-  universe.rotation.y =
-    t*.006;
-
-  universe.rotation.x =
-    Math.sin(t*.1)*.02;
-
-
-  /* CORE */
-
-  core.rotation.x =
-    t*.09;
-
-  core.rotation.y =
-    t*.13;
-
-  coreGroup.position.y =
-    -scrollCurrent*.003;
-
-  coreGroup.scale.setScalar(
-    1+
-    Math.sin(t*1.2)*.025
-  );
-
-
-  /* SHELLS */
-
-  coreGroup.children
-    .forEach((obj,i)=>{
-
-      if(
-        obj.geometry &&
-        obj.geometry.type ===
-        "IcosahedronGeometry"
-        &&
-        obj !== core
-      ){
-
-        obj.rotation.x +=
-          .0002*(i+1);
-
-        obj.rotation.y +=
-          .00035*(i+1);
-
-      }
-
-    });
-
-
-  /* RINGS */
-
-  rings.forEach(
-    (ring,i)=>{
-
-      ring.rotation.x +=
-        ring.userData.speed;
-
-      ring.rotation.z +=
-        ring.userData.speed*
-        (i%2 ? -1 : 1);
-
-    }
-  );
-
-
-  /* ATOM ORBIT */
-
-  atomParticles.forEach(
-    p=>{
-
-      const d =
-        p.userData;
-
-      const a =
-        d.angle+
-        t*d.speed;
-
-      p.position.x =
-        Math.cos(a)*
-        d.radius;
-
-      p.position.z =
-        Math.sin(a)*
-        d.radius;
-
-      p.position.y +=
-        Math.sin(
-          t+
-          d.offset
-        )*.001;
-
-    }
-  );
-
-
-  atomGroup.rotation.y =
-    t*.035;
-
-
-  /* DNA */
-
-  dna.rotation.y =
-    t*.08;
-
-  dna.position.y =
-    -7+
-    scrollCurrent*.006;
-
-
-  /* NODES */
-
-  nodeGroup.rotation.y =
-    t*.004;
-
-  nodeGroup.children
-    .forEach(
-      node=>{
-
-        node.position.y =
-          node.userData.baseY+
-          Math.sin(
-            t*.4+
-            node.userData.offset
-          )*.08;
-
-      }
-    );
-
-
-  /* CAMERA JOURNEY */
-
-  const progress =
-    Math.min(
-      scrollCurrent/
-      (document.body.scrollHeight-
-       innerHeight),
-      1
-    );
-
-
-  const targetZ =
-    10-
-    progress*17;
-
-  const targetY =
-    smoothY*1.2+
-    Math.sin(
-      progress*Math.PI
-    )*1.5;
-
-  const targetX =
-    smoothX*2.5+
-    Math.sin(
-      progress*Math.PI*2
-    )*1.2;
-
-
-  camera.position.x +=
-    (targetX-
-     camera.position.x)*.035;
-
-  camera.position.y +=
-    (targetY-
-     camera.position.y)*.035;
-
-  camera.position.z +=
-    (targetZ-
-     camera.position.z)*.035;
-
-
-  /* CINEMATIC LOOK */
-
-  const lookX =
-    smoothX*.8;
-
-  const lookY =
-    -progress*2+
-    smoothY*.5;
-
-  camera.lookAt(
-    lookX,
-    lookY,
-    -progress*9
-  );
-
-
-  /* LIGHT MOVEMENT */
-
-  mainLight.position.x =
-    Math.sin(t*.4)*8;
-
-  mainLight.position.y =
-    Math.cos(t*.3)*5;
-
-  mainLight.position.z =
-    6+
-    Math.sin(t*.5)*5;
-
-
-  /* BLOOM */
-
-  bloom.strength =
-    .65+
-    Math.sin(t*.7)*.08;
-
-
-  composer.render();
 
 }
 
-animate();
+cursorLoop();
+
+
+/* =====================================================
+   DRAW 3D SPACE
+===================================================== */
+
+let time=0;
+
+let scroll=0;
+
+let targetScroll=0;
+
+window.addEventListener(
+  "scroll",
+  function(){
+
+    targetScroll =
+      window.scrollY;
+
+  }
+);
+
+
+function draw(){
+
+  time += .008;
+
+  scroll +=
+    (
+      targetScroll-scroll
+    )*.04;
+
+
+  ctx.clearRect(
+    0,
+    0,
+    width,
+    height
+  );
+
+
+  /* deep atmosphere */
+
+  const gradient =
+    ctx.createRadialGradient(
+      width*.5,
+      height*.45,
+      0,
+      width*.5,
+      height*.5,
+      width*.8
+    );
+
+  gradient.addColorStop(
+    0,
+    "rgba(15,35,48,.35)"
+  );
+
+  gradient.addColorStop(
+    .45,
+    "rgba(3,8,12,.18)"
+  );
+
+  gradient.addColorStop(
+    1,
+    "rgba(0,0,0,0)"
+  );
+
+  ctx.fillStyle =
+    gradient;
+
+  ctx.fillRect(
+    0,
+    0,
+    width,
+    height
+  );
+
+
+  /* stars */
+
+  stars.forEach(
+    star=>{
+
+      star.y +=
+        star.speed;
+
+      if(
+        star.y >
+        height
+      ){
+
+        star.y =
+          -height;
+
+      }
+
+
+      const depth =
+        star.z;
+
+      const parallaxX =
+        mouseX*
+        100/
+        depth;
+
+      const parallaxY =
+        mouseY*
+        70/
+        depth;
+
+
+      const x =
+        star.x/
+        depth+
+        width/2+
+        parallaxX;
+
+      const y =
+        star.y/
+        depth+
+        height/2+
+        parallaxY+
+        scroll*.015/
+        depth;
+
+
+      if(
+        x<0 ||
+        x>width ||
+        y<0 ||
+        y>height
+      ) return;
+
+
+      const glow =
+        ctx.createRadialGradient(
+          x,
+          y,
+          0,
+          x,
+          y,
+          star.size*5
+        );
+
+      glow.addColorStop(
+        0,
+        "rgba(210,240,255,"+
+        star.alpha+
+        ")"
+      );
+
+      glow.addColorStop(
+        1,
+        "rgba(100,180,220,0)"
+      );
+
+      ctx.fillStyle =
+        glow;
+
+      ctx.beginPath();
+
+      ctx.arc(
+        x,
+        y,
+        star.size*4,
+        0,
+        Math.PI*2
+      );
+
+      ctx.fill();
+
+
+      ctx.fillStyle =
+        "rgba(220,245,255,"+
+        star.alpha+
+        ")";
+
+      ctx.beginPath();
+
+      ctx.arc(
+        x,
+        y,
+        star.size,
+        0,
+        Math.PI*2
+      );
+
+      ctx.fill();
+
+    }
+  );
+
+
+  /* orbital energy field */
+
+  const cx =
+    width/2+
+    mouseX*80;
+
+  const cy =
+    height*.48+
+    mouseY*50+
+    scroll*.008;
+
+
+  for(
+    let i=0;
+    i<6;
+    i++
+  ){
+
+    const rx =
+      120+
+      i*65;
+
+    const ry =
+      40+
+      i*24;
+
+    const rotation =
+      time*(i%2?-.35:.25)+
+      i*.7;
+
+
+    ctx.save();
+
+    ctx.translate(
+      cx,
+      cy
+    );
+
+    ctx.rotate(
+      rotation
+    );
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+      0,
+      0,
+      rx,
+      ry,
+      0,
+      0,
+      Math.PI*2
+    );
+
+    ctx.strokeStyle =
+      "rgba(130,210,240,"+
+      (.08-i*.009)+
+      ")";
+
+    ctx.lineWidth =
+      i===0?1.2:.6;
+
+    ctx.stroke();
+
+    ctx.restore();
+
+  }
+
+
+  /* quantum core */
+
+  const coreSize =
+    Math.min(
+      width,
+      height
+    )*.055;
+
+
+  const coreGlow =
+    ctx.createRadialGradient(
+      cx,
+      cy,
+      0,
+      cx,
+      cy,
+      coreSize*5
+    );
+
+  coreGlow.addColorStop(
+    0,
+    "rgba(180,235,255,.55)"
+  );
+
+  coreGlow.addColorStop(
+    .2,
+    "rgba(80,170,210,.2)"
+  );
+
+  coreGlow.addColorStop(
+    1,
+    "rgba(0,0,0,0)"
+  );
+
+  ctx.fillStyle =
+    coreGlow;
+
+  ctx.beginPath();
+
+  ctx.arc(
+    cx,
+    cy,
+    coreSize*5,
+    0,
+    Math.PI*2
+  );
+
+  ctx.fill();
+
+
+  const core =
+    ctx.createRadialGradient(
+      cx-coreSize*.3,
+      cy-coreSize*.3,
+      0,
+      cx,
+      cy,
+      coreSize
+    );
+
+  core.addColorStop(
+    0,
+    "#ffffff"
+  );
+
+  core.addColorStop(
+    .2,
+    "#b7eaff"
+  );
+
+  core.addColorStop(
+    .65,
+    "#31596a"
+  );
+
+  core.addColorStop(
+    1,
+    "#05090c"
+  );
+
+  ctx.fillStyle =
+    core;
+
+  ctx.beginPath();
+
+  ctx.arc(
+    cx,
+    cy,
+    coreSize,
+    0,
+    Math.PI*2
+  );
+
+  ctx.fill();
+
+
+  requestAnimationFrame(
+    draw
+  );
+
+}
+
+draw();
 
 
 /* =====================================================
@@ -1505,29 +1365,39 @@ animate();
 
 window.addEventListener(
   "resize",
-  ()=>{
+  function(){
 
-    camera.aspect =
-      innerWidth/
-      innerHeight;
+    width =
+      window.innerWidth;
 
-    camera.updateProjectionMatrix();
+    height =
+      window.innerHeight;
 
-    renderer.setSize(
-      innerWidth,
-      innerHeight
-    );
-
-    composer.setSize(
-      innerWidth,
-      innerHeight
-    );
-
-    renderer.setPixelRatio(
+    dpr =
       Math.min(
-        devicePixelRatio,
+        window.devicePixelRatio || 1,
         2
-      )
+      );
+
+    canvas.width =
+      width*dpr;
+
+    canvas.height =
+      height*dpr;
+
+    canvas.style.width =
+      width+"px";
+
+    canvas.style.height =
+      height+"px";
+
+    ctx.setTransform(
+      dpr,
+      0,
+      0,
+      dpr,
+      0,
+      0
     );
 
   }
@@ -1535,13 +1405,11 @@ window.addEventListener(
 
 
 /* =====================================================
-   LINK INTERACTION
+   LINK HOVER
 ===================================================== */
 
 document
-.querySelectorAll(
-  "a"
-)
+.querySelectorAll("a")
 .forEach(
   link=>{
 
@@ -1549,13 +1417,13 @@ document
       "mouseenter",
       ()=>{
 
-        cursorRing.style.width =
+        ring.style.width =
           "72px";
 
-        cursorRing.style.height =
+        ring.style.height =
           "72px";
 
-        cursorRing.style.borderColor =
+        ring.style.borderColor =
           "#fff";
 
       }
@@ -1565,43 +1433,16 @@ document
       "mouseleave",
       ()=>{
 
-        cursorRing.style.width =
+        ring.style.width =
           "42px";
 
-        cursorRing.style.height =
+        ring.style.height =
           "42px";
 
-        cursorRing.style.borderColor =
-          "rgba(255,255,255,.5)";
+        ring.style.borderColor =
+          "rgba(255,255,255,.45)";
 
       }
-    );
-
-  }
-);
-
-
-/* =====================================================
-   LOADER
-===================================================== */
-
-window.addEventListener(
-  "load",
-  ()=>{
-
-    setTimeout(
-      ()=>{
-
-        document
-          .querySelector(
-            ".loader"
-          )
-          .classList.add(
-            "off"
-          );
-
-      },
-      2700
     );
 
   }
