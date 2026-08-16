@@ -3,345 +3,786 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<meta name="theme-color" content="#020308">
-<title>VANTEX // Deep Science</title>
+<meta name="theme-color" content="#020207">
+<title>VANTEX — Beyond Reality</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;background:#020308}
-body{
-  background:#020308;color:#fff;
-  font-family:Inter,Arial,sans-serif;
-  overflow-x:hidden;cursor:none
-}
-button,input{font:inherit}
-button{cursor:none}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
-#scene{
-  position:fixed;inset:0;width:100%;height:100%;
-  z-index:0
+:root{
+  --bg:#020207;
+  --fg:#f4f5f8;
+  --dim:rgba(244,245,248,.42);
+  --line:rgba(244,245,248,.13);
+  --panel:rgba(4,5,12,.72);
+}
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+html{
+  background:var(--bg);
+  scroll-behavior:smooth;
+}
+
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:Inter,sans-serif;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+button{
+  font:inherit;
+  cursor:none;
+}
+
+canvas#world{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
 }
 
 .noise{
-  position:fixed;inset:0;pointer-events:none;z-index:20;
+  position:fixed;
+  inset:0;
+  z-index:20;
+  pointer-events:none;
   opacity:.035;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 .cursor{
-  position:fixed;width:7px;height:7px;border-radius:50%;
-  background:#fff;z-index:999;pointer-events:none;
-  transform:translate(-50%,-50%);mix-blend-mode:difference
-}
-.cursorRing{
-  position:fixed;width:34px;height:34px;border:1px solid #777;
-  border-radius:50%;z-index:998;pointer-events:none;
+  position:fixed;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#fff;
+  z-index:9999;
+  pointer-events:none;
   transform:translate(-50%,-50%);
-  transition:.2s
+  mix-blend-mode:difference;
 }
-.cursorRing.big{width:62px;height:62px;border-color:#fff}
+
+.cursor-ring{
+  position:fixed;
+  width:34px;
+  height:34px;
+  border:1px solid rgba(255,255,255,.55);
+  border-radius:50%;
+  z-index:9998;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  transition:width .25s,height .25s,border-color .25s;
+}
+
+.cursor-ring.big{
+  width:65px;
+  height:65px;
+  border-color:#fff;
+}
 
 .progress{
-  position:fixed;top:0;left:0;width:0;height:2px;
-  background:#fff;z-index:9999
+  position:fixed;
+  top:0;
+  left:0;
+  width:0;
+  height:2px;
+  background:#fff;
+  z-index:99999;
 }
 
 nav{
-  position:fixed;top:0;left:0;width:100%;
-  padding:25px 5vw;z-index:100;
-  display:flex;align-items:center;justify-content:space-between
-}
-.logo{
-  font-size:19px;font-weight:900;letter-spacing:.3em
-}
-.logo span{opacity:.3}
-.nav{
-  display:flex;gap:28px
-}
-.nav button{
-  border:0;background:none;color:#fff;
-  opacity:.55;font-size:9px;
-  letter-spacing:.2em;text-transform:uppercase
-}
-.nav button:hover{opacity:1}
-
-.controls{
-  position:fixed;right:25px;top:90px;width:245px;
-  padding:18px;border:1px solid #ffffff1c;
-  background:#020308c7;backdrop-filter:blur(18px);
-  z-index:90;transition:.4s
-}
-.controls.hidden{transform:translateX(290px)}
-.controlTitle{
-  font-size:9px;letter-spacing:.25em;
-  color:#777;margin-bottom:15px
-}
-.row{
-  display:flex;align-items:center;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  padding:25px 5vw;
+  display:flex;
   justify-content:space-between;
-  margin:12px 0
+  align-items:center;
+  z-index:100;
 }
-.row label{
-  font-size:9px;letter-spacing:.12em;
-  color:#999;text-transform:uppercase
-}
-.row span{font-size:9px;color:#fff}
-input[type=range]{width:105px;accent-color:#fff}
-.toggle{
-  width:32px;height:16px;border:1px solid #555;
-  border-radius:20px;background:#111;position:relative
-}
-.toggle:after{
-  content:"";position:absolute;width:10px;height:10px;
-  top:2px;left:2px;background:#666;border-radius:50%;
-  transition:.25s
-}
-.toggle.on:after{left:18px;background:#fff}
 
-.panelButtons{
-  display:grid;grid-template-columns:1fr 1fr;gap:6px;
-  margin-top:15px
+.logo{
+  font-family:"Space Grotesk";
+  font-weight:700;
+  font-size:19px;
+  letter-spacing:.28em;
 }
-.smallBtn{
-  border:1px solid #ffffff22;background:#ffffff08;
-  color:#aaa;padding:9px 5px;font-size:8px;
-  letter-spacing:.12em;text-transform:uppercase
+
+.logo span{
+  opacity:.3;
 }
-.smallBtn:hover{background:#fff;color:#000}
+
+.nav-links{
+  display:flex;
+  gap:30px;
+}
+
+.nav-links button{
+  border:0;
+  background:none;
+  color:#fff;
+  opacity:.45;
+  font-size:9px;
+  letter-spacing:.22em;
+}
+
+.nav-links button:hover{
+  opacity:1;
+}
+
+.control-open{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:#fff;
+  padding:11px 15px;
+  font-size:8px;
+  letter-spacing:.2em;
+}
+
+.control-panel{
+  position:fixed;
+  right:25px;
+  top:80px;
+  width:265px;
+  padding:20px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  backdrop-filter:blur(25px);
+  -webkit-backdrop-filter:blur(25px);
+  z-index:90;
+  transition:.4s cubic-bezier(.2,.7,.2,1);
+}
+
+.control-panel.closed{
+  transform:translateX(310px);
+}
+
+.panel-heading{
+  font-size:8px;
+  color:#666;
+  letter-spacing:.3em;
+  margin-bottom:18px;
+}
+
+.control-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:13px 0;
+}
+
+.control-row label{
+  font-size:9px;
+  color:#888;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+
+.control-row output{
+  font-size:9px;
+  color:#fff;
+  min-width:35px;
+  text-align:right;
+}
+
+input[type=range]{
+  width:105px;
+  accent-color:#fff;
+}
+
+.toggle{
+  width:34px;
+  height:17px;
+  border:1px solid #444;
+  border-radius:30px;
+  position:relative;
+  background:#09090d;
+  transition:.2s;
+}
+
+.toggle:after{
+  content:"";
+  position:absolute;
+  width:9px;
+  height:9px;
+  top:3px;
+  left:3px;
+  border-radius:50%;
+  background:#555;
+  transition:.2s;
+}
+
+.toggle.on:after{
+  left:20px;
+  background:#fff;
+}
+
+.toggle.on{
+  border-color:#888;
+}
+
+.panel-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+  margin-top:18px;
+}
+
+.panel-btn{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:#aaa;
+  padding:10px 4px;
+  font-size:8px;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+
+.panel-btn:hover{
+  background:#fff;
+  color:#000;
+}
+
+.status{
+  border-top:1px solid var(--line);
+  margin-top:17px;
+  padding-top:14px;
+  display:flex;
+  justify-content:space-between;
+  color:#555;
+  font-size:7px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+
+.status b{
+  color:#fff;
+  font-weight:500;
+}
 
 .hero{
-  position:relative;z-index:3;min-height:100vh;
-  display:flex;align-items:center;
-  padding:0 8vw
+  position:relative;
+  z-index:3;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  padding:0 8vw;
 }
-.heroContent{max-width:730px}
-.kicker{
-  color:#888;font-size:9px;letter-spacing:.4em;
-  text-transform:uppercase;margin-bottom:25px
-}
-h1{
-  font-size:clamp(65px,10vw,155px);
-  line-height:.78;letter-spacing:-.08em;
-  font-weight:600
-}
-.outline{
-  color:transparent;
-  -webkit-text-stroke:1px #ffffff66
-}
-.desc{
-  max-width:440px;margin-top:35px;
-  color:#777;font-size:12px;line-height:1.9
-}
-.actions{display:flex;gap:8px;margin-top:28px}
-.btn{
-  border:1px solid #ffffff33;
-  background:#ffffff08;color:#fff;
-  padding:14px 19px;font-size:8px;
-  letter-spacing:.2em;text-transform:uppercase
-}
-.btn.primary{background:#fff;color:#000}
-.btn:hover{transform:translateY(-3px)}
 
-.scroll{
-  position:absolute;bottom:30px;left:8vw;
-  color:#555;font-size:8px;letter-spacing:.3em
+.hero-inner{
+  max-width:750px;
+}
+
+.kicker{
+  color:#777;
+  font-size:9px;
+  letter-spacing:.4em;
+  text-transform:uppercase;
+  margin-bottom:25px;
+}
+
+.hero h1{
+  font-family:"Space Grotesk";
+  font-size:clamp(70px,10vw,155px);
+  line-height:.77;
+  letter-spacing:-.085em;
+  font-weight:500;
+}
+
+.hero h1 span{
+  color:transparent;
+  -webkit-text-stroke:1px rgba(255,255,255,.55);
+}
+
+.hero-text{
+  width:440px;
+  max-width:90%;
+  color:#666;
+  font-size:12px;
+  line-height:1.9;
+  margin-top:35px;
+}
+
+.actions{
+  display:flex;
+  gap:8px;
+  margin-top:30px;
+}
+
+.btn{
+  border:1px solid var(--line);
+  background:rgba(255,255,255,.04);
+  color:#fff;
+  padding:14px 19px;
+  font-size:8px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  transition:.3s;
+}
+
+.btn:hover{
+  transform:translateY(-4px);
+  border-color:#fff;
+}
+
+.btn.light{
+  background:#fff;
+  color:#000;
+}
+
+.scroll-hint{
+  position:absolute;
+  bottom:30px;
+  left:8vw;
+  color:#444;
+  font-size:8px;
+  letter-spacing:.3em;
+}
+
+.scroll-hint span{
+  display:inline-block;
+  width:55px;
+  height:1px;
+  background:#444;
+  vertical-align:middle;
+  margin-right:12px;
 }
 
 section.content{
-  position:relative;z-index:4;min-height:100vh;
-  padding:150px 8vw;
-  background:linear-gradient(180deg,transparent,#020308 12%,#020308 88%,transparent)
+  position:relative;
+  z-index:4;
+  min-height:100vh;
+  padding:160px 8vw;
+  background:linear-gradient(
+    180deg,
+    transparent,
+    #020207 14%,
+    #020207 86%,
+    transparent
+  );
 }
-.label{
-  color:#555;font-size:9px;letter-spacing:.3em;
-  text-transform:uppercase;margin-bottom:22px
+
+.section-label{
+  color:#4d4d55;
+  font-size:8px;
+  letter-spacing:.35em;
+  text-transform:uppercase;
+  margin-bottom:25px;
 }
-.title{
-  font-size:clamp(45px,7vw,100px);
-  letter-spacing:-.07em;line-height:.88;
-  font-weight:500
+
+.section-title{
+  font-family:"Space Grotesk";
+  font-size:clamp(48px,7vw,105px);
+  line-height:.87;
+  letter-spacing:-.075em;
+  font-weight:500;
 }
-.muted{color:#555}
+
+.dim{
+  color:#34343b;
+}
 
 .stats{
-  margin-top:80px;display:grid;
-  grid-template-columns:repeat(4,1fr);gap:1px;
-  background:#ffffff12
+  margin-top:90px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1px;
+  background:var(--line);
 }
+
 .stat{
-  padding:28px;background:#020308dd;
-  min-height:125px
-}
-.num{
-  font-size:35px;letter-spacing:-.06em
-}
-.stat small{
-  color:#555;font-size:8px;
-  letter-spacing:.2em;text-transform:uppercase
+  min-height:140px;
+  padding:28px;
+  background:rgba(2,2,7,.82);
 }
 
-.explorer{
-  margin-top:100px;
-  display:grid;grid-template-columns:1fr 1fr;
-  gap:15px
-}
-.card{
-  min-height:380px;border:1px solid #ffffff15;
-  padding:25px;position:relative;
-  background:linear-gradient(145deg,#ffffff09,#ffffff01);
-  overflow:hidden;transition:.4s
-}
-.card:hover{
-  transform:translateY(-8px);
-  border-color:#ffffff55
-}
-.cardNum{font-size:8px;color:#555;letter-spacing:.3em}
-.card h3{
-  position:absolute;bottom:65px;left:25px;
-  font-size:28px;letter-spacing:-.05em
-}
-.card p{
-  position:absolute;bottom:28px;left:25px;
-  color:#555;font-size:8px;letter-spacing:.18em
+.stat-number{
+  font-family:"Space Grotesk";
+  font-size:38px;
+  letter-spacing:-.06em;
 }
 
-.dataBox{
-  margin-top:70px;border:1px solid #ffffff18;
-  padding:25px;background:#ffffff04
+.stat-label{
+  color:#4d4d55;
+  font-size:7px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  margin-top:12px;
 }
-.dataGrid{
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:25px
+
+.telemetry{
+  margin-top:70px;
+  border:1px solid var(--line);
+  padding:25px;
+  background:rgba(255,255,255,.02);
 }
-.dataItem span{
-  display:block;color:#555;font-size:8px;
-  letter-spacing:.2em;text-transform:uppercase
+
+.telemetry-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:30px;
 }
-.dataItem strong{
-  display:block;margin-top:8px;
-  font-size:22px;font-weight:500
+
+.telemetry-item small{
+  display:block;
+  color:#4c4c55;
+  font-size:7px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+}
+
+.telemetry-item strong{
+  display:block;
+  font-family:"Space Grotesk";
+  font-size:22px;
+  font-weight:500;
+  margin-top:8px;
+}
+
+.zone-grid{
+  margin-top:90px;
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:14px;
+}
+
+.zone{
+  min-height:430px;
+  border:1px solid var(--line);
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
+  padding:25px;
+  transition:.5s cubic-bezier(.2,.7,.2,1);
+}
+
+.zone:hover{
+  transform:translateY(-10px);
+  border-color:rgba(255,255,255,.45);
+}
+
+.zone-number{
+  color:#555;
+  font-size:8px;
+  letter-spacing:.3em;
+}
+
+.zone-visual{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:145px;
+  height:145px;
+  transform:translate(-50%,-50%);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:50%;
+  animation:spin 12s linear infinite;
+}
+
+.zone-visual:before,
+.zone-visual:after{
+  content:"";
+  position:absolute;
+  inset:20px;
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:50%;
+}
+
+.zone-visual:after{
+  inset:-25px;
+  transform:scaleY(.35) rotate(35deg);
+}
+
+@keyframes spin{
+  to{transform:translate(-50%,-50%) rotate(360deg)}
+}
+
+.zone h3{
+  position:absolute;
+  left:25px;
+  bottom:65px;
+  font-family:"Space Grotesk";
+  font-size:28px;
+  letter-spacing:-.05em;
+}
+
+.zone p{
+  position:absolute;
+  left:25px;
+  bottom:30px;
+  color:#555;
+  font-size:7px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
 }
 
 .manifesto{
-  min-height:100vh;display:flex;
-  align-items:center;padding:150px 8vw;
-  position:relative;z-index:4
+  min-height:100vh;
+  position:relative;
+  z-index:4;
+  display:flex;
+  align-items:center;
+  padding:160px 8vw;
 }
+
 .manifesto h2{
-  font-size:clamp(48px,8vw,125px);
-  letter-spacing:-.08em;line-height:.86;
-  font-weight:500
+  font-family:"Space Grotesk";
+  font-size:clamp(52px,8vw,130px);
+  line-height:.84;
+  letter-spacing:-.08em;
+  font-weight:500;
 }
-.manifesto span{color:#333}
+
+.manifesto h2 span{
+  color:#303038;
+}
+
+.final{
+  position:relative;
+  z-index:4;
+  min-height:100vh;
+  padding:180px 8vw 40px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+
+.final-title{
+  font-family:"Space Grotesk";
+  font-size:clamp(65px,10vw,155px);
+  line-height:.78;
+  letter-spacing:-.085em;
+}
+
+.final-title span{
+  color:transparent;
+  -webkit-text-stroke:1px rgba(255,255,255,.5);
+}
 
 footer{
-  position:relative;z-index:5;
-  border-top:1px solid #ffffff12;
-  padding:25px 8vw;
-  display:flex;justify-content:space-between;
-  color:#444;font-size:8px;
-  letter-spacing:.2em;text-transform:uppercase
+  border-top:1px solid var(--line);
+  padding-top:25px;
+  display:flex;
+  justify-content:space-between;
+  color:#444;
+  font-size:7px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
 }
 
 .toast{
-  position:fixed;bottom:25px;left:50%;
+  position:fixed;
+  left:50%;
+  bottom:28px;
   transform:translate(-50%,20px);
-  background:#fff;color:#000;
-  padding:12px 18px;font-size:9px;
-  letter-spacing:.15em;z-index:1000;
-  opacity:0;transition:.3s;pointer-events:none
+  background:#fff;
+  color:#000;
+  padding:12px 20px;
+  z-index:99999;
+  font-size:8px;
+  letter-spacing:.16em;
+  opacity:0;
+  pointer-events:none;
+  transition:.3s;
 }
-.toast.show{opacity:1;transform:translate(-50%,0)}
+
+.toast.show{
+  opacity:1;
+  transform:translate(-50%,0);
+}
 
 @media(max-width:800px){
-  body{cursor:auto}
-  .cursor,.cursorRing{display:none}
-  .nav{display:none}
-  nav{padding:20px}
-  .controls{right:10px;top:70px;width:220px}
-  .hero{padding:0 6vw}
-  h1{font-size:19vw}
-  section.content,.manifesto{padding-left:6vw;padding-right:6vw}
-  .stats{grid-template-columns:1fr 1fr}
-  .explorer{grid-template-columns:1fr}
-  .dataGrid{grid-template-columns:1fr 1fr}
-  footer{padding:20px 6vw;display:block}
-  footer div+div{margin-top:10px}
+
+  body{
+    cursor:auto;
+  }
+
+  .cursor,
+  .cursor-ring{
+    display:none;
+  }
+
+  nav{
+    padding:20px;
+  }
+
+  .nav-links{
+    display:none;
+  }
+
+  .hero{
+    padding:0 6vw;
+  }
+
+  .hero h1{
+    font-size:19vw;
+  }
+
+  section.content,
+  .manifesto,
+  .final{
+    padding-left:6vw;
+    padding-right:6vw;
+  }
+
+  .stats{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .telemetry-grid{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .zone-grid{
+    grid-template-columns:1fr;
+  }
+
+  .zone{
+    min-height:360px;
+  }
+
+  .control-panel{
+    right:10px;
+    top:70px;
+    width:235px;
+  }
+
+  footer{
+    display:block;
+  }
+
+  footer div+div{
+    margin-top:10px;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<canvas id="scene"></canvas>
+<canvas id="world"></canvas>
 <div class="noise"></div>
 
 <div class="cursor"></div>
-<div class="cursorRing"></div>
+<div class="cursor-ring"></div>
 <div class="progress"></div>
 
+<!-- NAVIGATION -->
 <nav>
-  <div class="logo">VANTEX<span>//01</span></div>
 
-  <div class="nav">
-    <button data-scroll="top">HOME</button>
-    <button data-scroll="origin">ORIGIN</button>
-    <button data-scroll="systems">SYSTEMS</button>
-    <button data-scroll="vision">VISION</button>
+  <div class="logo">
+    VANTEX<span>//01</span>
   </div>
 
-  <button class="btn" id="panelBtn">CONTROL</button>
+  <div class="nav-links">
+    <button data-go="top">HOME</button>
+    <button data-go="origin">ORIGIN</button>
+    <button data-go="systems">SYSTEMS</button>
+    <button data-go="vision">VISION</button>
+  </div>
+
+  <button class="control-open" id="controlOpen">
+    CONTROL
+  </button>
+
 </nav>
 
 
 <!-- CONTROL CENTER -->
-<div class="controls" id="controls">
+<div class="control-panel closed" id="controlPanel">
 
-  <div class="controlTitle">SIMULATION CONTROL</div>
-
-  <div class="row">
-    <label>Density</label>
-    <input id="density" type="range" min="1000" max="9000" step="500" value="5000">
+  <div class="panel-heading">
+    VANTEX / SIMULATION CONTROL
   </div>
 
-  <div class="row">
+  <div class="control-row">
+    <label>Particles</label>
+    <input id="particleRange"
+           type="range"
+           min="1000"
+           max="9000"
+           step="500"
+           value="5000">
+    <output id="particleValue">5K</output>
+  </div>
+
+  <div class="control-row">
     <label>Speed</label>
-    <input id="speed" type="range" min="0" max="3" step=".1" value="1">
+    <input id="speedRange"
+           type="range"
+           min="0"
+           max="3"
+           step=".1"
+           value="1">
+    <output id="speedValue">1.0</output>
   </div>
 
-  <div class="row">
+  <div class="control-row">
     <label>Energy</label>
-    <input id="energy" type="range" min=".1" max="3" step=".1" value="1">
+    <input id="energyRange"
+           type="range"
+           min=".1"
+           max="3"
+           step=".1"
+           value="1">
+    <output id="energyValue">100%</output>
   </div>
 
-  <div class="row">
+  <div class="control-row">
     <label>Gravity</label>
-    <div class="toggle on" id="gravity"></div>
+    <div class="toggle on" data-toggle="gravity"></div>
   </div>
 
-  <div class="row">
+  <div class="control-row">
     <label>Orbits</label>
-    <div class="toggle on" id="orbits"></div>
+    <div class="toggle on" data-toggle="orbits"></div>
   </div>
 
-  <div class="row">
+  <div class="control-row">
     <label>Wireframe</label>
-    <div class="toggle on" id="wire"></div>
+    <div class="toggle on" data-toggle="wire"></div>
   </div>
 
-  <div class="row">
+  <div class="control-row">
     <label>Auto Rotate</label>
-    <div class="toggle on" id="auto"></div>
+    <div class="toggle on" data-toggle="auto"></div>
   </div>
 
-  <div class="row">
+  <div class="control-row">
     <label>Performance</label>
-    <div class="toggle" id="performance"></div>
+    <div class="toggle" data-toggle="performance"></div>
   </div>
 
-  <div class="panelButtons">
-    <button class="smallBtn" id="reset">Reset</button>
-    <button class="smallBtn" id="fullscreen">Fullscreen</button>
+  <div class="panel-grid">
+    <button class="panel-btn" id="resetBtn">
+      RESET
+    </button>
+
+    <button class="panel-btn" id="fullBtn">
+      FULLSCREEN
+    </button>
+
+    <button class="panel-btn" id="focusBtn">
+      FOCUS CORE
+    </button>
+
+    <button class="panel-btn" id="randomBtn">
+      RANDOMIZE
+    </button>
+  </div>
+
+  <div class="status">
+    SYSTEM
+    <b id="systemStatus">ONLINE</b>
   </div>
 
 </div>
@@ -350,7 +791,7 @@ footer{
 <!-- HERO -->
 <section class="hero" id="top">
 
-  <div class="heroContent">
+  <div class="hero-inner">
 
     <div class="kicker">
       Experimental science interface / 2026
@@ -358,28 +799,34 @@ footer{
 
     <h1>
       BEYOND<br>
-      <span class="outline">VISIBLE</span>
+      <span>VISIBLE</span>
     </h1>
 
-    <p class="desc">
-      VANTEX transforms complex scientific systems into
-      interactive spatial experiences. Enter the simulation
-      and explore matter, energy and the architecture
-      hidden beneath reality.
+    <p class="hero-text">
+      Enter a living computational model of matter,
+      energy and cosmic structure. Move through the
+      system. Manipulate its variables. Observe what
+      changes.
     </p>
 
     <div class="actions">
-      <button class="btn primary" id="enter">
-        ENTER SIMULATION
+
+      <button class="btn light" id="enterBtn">
+        ENTER SYSTEM
       </button>
-      <button class="btn" id="data">
-        LIVE DATA
+
+      <button class="btn" id="telemetryBtn">
+        LIVE TELEMETRY
       </button>
+
     </div>
 
   </div>
 
-  <div class="scroll">SCROLL // EXPLORE</div>
+  <div class="scroll-hint">
+    <span></span>
+    SCROLL TO EXPLORE
+  </div>
 
 </section>
 
@@ -387,72 +834,93 @@ footer{
 <!-- ORIGIN -->
 <section class="content" id="origin">
 
-  <div class="label">001 / ORIGIN</div>
+  <div class="section-label">
+    001 / ORIGIN
+  </div>
 
-  <div class="title">
+  <div class="section-title">
     EVERYTHING<br>
-    <span class="muted">BEGINS</span><br>
+    <span class="dim">BEGINS</span><br>
     WITH A QUESTION.
   </div>
 
   <div class="stats">
 
     <div class="stat">
-      <div class="num" id="particleStat">5K</div>
-      <small>Particles</small>
+      <div class="stat-number" id="statParticles">
+        5K
+      </div>
+      <div class="stat-label">
+        Active particles
+      </div>
     </div>
 
     <div class="stat">
-      <div class="num" id="fpsStat">60</div>
-      <small>FPS</small>
+      <div class="stat-number" id="statFPS">
+        60
+      </div>
+      <div class="stat-label">
+        Render FPS
+      </div>
     </div>
 
     <div class="stat">
-      <div class="num" id="energyStat">100%</div>
-      <small>Energy</small>
+      <div class="stat-number" id="statEnergy">
+        100%
+      </div>
+      <div class="stat-label">
+        Energy field
+      </div>
     </div>
 
     <div class="stat">
-      <div class="num" id="modeStat">ACTIVE</div>
-      <small>System</small>
+      <div class="stat-number" id="statState">
+        STABLE
+      </div>
+      <div class="stat-label">
+        Quantum state
+      </div>
     </div>
 
   </div>
 
-  <div class="dataBox">
 
-    <div class="label">REAL-TIME TELEMETRY</div>
+  <div class="telemetry">
 
-    <div class="dataGrid">
+    <div class="section-label">
+      REAL-TIME TELEMETRY
+    </div>
 
-      <div class="dataItem">
-        <span>Field strength</span>
-        <strong id="field">0.742</strong>
+    <div class="telemetry-grid">
+
+      <div class="telemetry-item">
+        <small>Field strength</small>
+        <strong id="fieldStrength">0.742</strong>
       </div>
 
-      <div class="dataItem">
-        <span>Core temperature</span>
-        <strong id="temp">4,218 K</strong>
+      <div class="telemetry-item">
+        <small>Core temperature</small>
+        <strong id="temperature">4218 K</strong>
       </div>
 
-      <div class="dataItem">
-        <span>Orbital velocity</span>
+      <div class="telemetry-item">
+        <small>Orbital velocity</small>
         <strong id="velocity">281 km/s</strong>
       </div>
 
-      <div class="dataItem">
-        <span>Entropy</span>
+      <div class="telemetry-item">
+        <small>Entropy</small>
         <strong id="entropy">0.038</strong>
       </div>
 
-      <div class="dataItem">
-        <span>Quantum state</span>
-        <strong id="quantum">STABLE</strong>
+      <div class="telemetry-item">
+        <small>Simulation time</small>
+        <strong id="simTime">00:00:00</strong>
       </div>
 
-      <div class="dataItem">
-        <span>Simulation time</span>
-        <strong id="simtime">00:00:00</strong>
+      <div class="telemetry-item">
+        <small>System mode</small>
+        <strong id="telemetryMode">ACTIVE</strong>
       </div>
 
     </div>
@@ -465,38 +933,84 @@ footer{
 <!-- SYSTEMS -->
 <section class="content" id="systems">
 
-  <div class="label">002 / SYSTEMS</div>
-
-  <div class="title">
-    THREE<br>
-    <span class="muted">LAYERS.</span><br>
-    ONE SYSTEM.
+  <div class="section-label">
+    002 / SYSTEMS
   </div>
 
-  <div class="explorer">
+  <div class="section-title">
+    EXPLORE<br>
+    <span class="dim">THE</span><br>
+    DOMAINS.
+  </div>
 
-    <article class="card">
-      <div class="cardNum">01 // MATTER</div>
+
+  <div class="zone-grid">
+
+    <article class="zone">
+
+      <div class="zone-number">
+        01 // MATTER
+      </div>
+
+      <div class="zone-visual"></div>
+
       <h3>Quantum Fields</h3>
-      <p>PROBABILITY / PARTICLES / INTERACTION</p>
+
+      <p>
+        PARTICLES / PROBABILITY / INTERACTION
+      </p>
+
     </article>
 
-    <article class="card">
-      <div class="cardNum">02 // ENERGY</div>
+
+    <article class="zone">
+
+      <div class="zone-number">
+        02 // ENERGY
+      </div>
+
+      <div class="zone-visual"></div>
+
       <h3>Dynamic Fields</h3>
-      <p>FORCE / MOTION / EMERGENCE</p>
+
+      <p>
+        FORCE / MOTION / EMERGENCE
+      </p>
+
     </article>
 
-    <article class="card">
-      <div class="cardNum">03 // COSMOS</div>
+
+    <article class="zone">
+
+      <div class="zone-number">
+        03 // COSMOS
+      </div>
+
+      <div class="zone-visual"></div>
+
       <h3>Deep Space</h3>
-      <p>GRAVITY / TIME / SCALE</p>
+
+      <p>
+        GRAVITY / TIME / SCALE
+      </p>
+
     </article>
 
-    <article class="card">
-      <div class="cardNum">04 // LIFE</div>
+
+    <article class="zone">
+
+      <div class="zone-number">
+        04 // LIFE
+      </div>
+
+      <div class="zone-visual"></div>
+
       <h3>Living Systems</h3>
-      <p>ADAPTATION / NETWORKS / GROWTH</p>
+
+      <p>
+        NETWORKS / ADAPTATION / GROWTH
+      </p>
+
     </article>
 
   </div>
@@ -516,12 +1030,40 @@ footer{
 </section>
 
 
-<footer>
-  <div>VANTEX // Experimental Science Interface</div>
-  <div>All systems operational // 2026</div>
-</footer>
+<!-- FINAL -->
+<section class="final">
 
-<div class="toast" id="toast">SYSTEM UPDATED</div>
+  <div>
+
+    <div class="section-label">
+      003 / NEXT FRONTIER
+    </div>
+
+    <div class="final-title">
+      EXPLORE
+      <span>THE UNKNOWN.</span>
+    </div>
+
+  </div>
+
+  <footer>
+
+    <div>
+      VANTEX // Experimental Science Interface
+    </div>
+
+    <div>
+      ALL SYSTEMS OPERATIONAL // 2026
+    </div>
+
+  </footer>
+
+</section>
+
+
+<div class="toast" id="toast">
+  SYSTEM UPDATED
+</div>
 
 
 <script type="module">
@@ -534,437 +1076,208 @@ import * as THREE from
 // STATE
 // ======================================================
 
-const state={
-  density:5000,
+const state = {
+
+  particles:5000,
   speed:1,
   energy:1,
+
   gravity:true,
   orbits:true,
   wire:true,
   auto:true,
   performance:false,
+
   zoom:7
+
 };
 
 
 // ======================================================
-// THREE SETUP
+// THREE.JS
 // ======================================================
 
-const canvas=document.getElementById("scene");
+const canvas =
+document.getElementById("world");
 
-const renderer=new THREE.WebGLRenderer({
+const renderer =
+new THREE.WebGLRenderer({
+
   canvas,
   antialias:true,
   alpha:true,
   powerPreference:"high-performance"
+
 });
 
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.setSize(
+  innerWidth,
+  innerHeight
+);
 
-const scene=new THREE.Scene();
+renderer.setPixelRatio(
+  Math.min(devicePixelRatio,1.7)
+);
 
-const camera=new THREE.PerspectiveCamera(
+renderer.outputColorSpace =
+THREE.SRGBColorSpace;
+
+
+const scene =
+new THREE.Scene();
+
+scene.fog =
+new THREE.FogExp2(
+  0x020207,
+  .045
+);
+
+
+const camera =
+new THREE.PerspectiveCamera(
   55,
   innerWidth/innerHeight,
   .1,
   100
 );
 
-camera.position.z=7;
-
-const ambient=new THREE.AmbientLight(
-  0xffffff,.6
+camera.position.set(
+  0,
+  0,
+  7
 );
 
-scene.add(ambient);
 
-const light=new THREE.PointLight(
-  0xffffff,5,15
+// ======================================================
+// LIGHTS
+// ======================================================
+
+scene.add(
+  new THREE.AmbientLight(
+    0xffffff,
+    .5
+  )
 );
 
-light.position.set(2,3,5);
-scene.add(light);
+const mainLight =
+new THREE.PointLight(
+  0xffffff,
+  5,
+  20
+);
+
+mainLight.position.set(
+  3,
+  3,
+  5
+);
+
+scene.add(mainLight);
+
+
+// ======================================================
+// MAIN SYSTEM
+// ======================================================
+
+const system =
+new THREE.Group();
+
+scene.add(system);
 
 
 // ======================================================
 // CORE
 // ======================================================
 
-const system=new THREE.Group();
-scene.add(system);
+const coreMaterial =
+new THREE.MeshStandardMaterial({
 
-const core=new THREE.Mesh(
-  new THREE.IcosahedronGeometry(1.15,5),
-  new THREE.MeshStandardMaterial({
-    color:0xffffff,
-    roughness:.2,
-    metalness:.7,
-    transparent:true,
-    opacity:.8,
-    emissive:0xffffff,
-    emissiveIntensity:.1
-  })
+  color:0xffffff,
+
+  roughness:.15,
+
+  metalness:.8,
+
+  transparent:true,
+
+  opacity:.84,
+
+  emissive:0xffffff,
+
+  emissiveIntensity:.08
+
+});
+
+
+const core =
+new THREE.Mesh(
+  new THREE.IcosahedronGeometry(
+    1.15,
+    5
+  ),
+  coreMaterial
 );
 
 system.add(core);
 
 
 // ======================================================
-// WIREFRAME
+// CORE WIREFRAME
 // ======================================================
 
-const wire=new THREE.Mesh(
-  new THREE.IcosahedronGeometry(1.3,3),
+const wire =
+new THREE.Mesh(
+
+  new THREE.IcosahedronGeometry(
+    1.34,
+    3
+  ),
+
   new THREE.MeshBasicMaterial({
+
     color:0xffffff,
+
     wireframe:true,
+
     transparent:true,
+
     opacity:.2
+
   })
+
 );
 
 system.add(wire);
 
 
 // ======================================================
-// ORBITS
+// ENERGY SHELL
 // ======================================================
 
-const orbitGroup=new THREE.Group();
+const energyShell =
+new THREE.Mesh(
 
-system.add(orbitGroup);
+  new THREE.SphereGeometry(
+    1.75,
+    32,
+    32
+  ),
 
-for(let i=0;i<6;i++){
-
-  const ring=new THREE.Mesh(
-    new THREE.TorusGeometry(
-      1.5+i*.25,
-      .008,
-      8,
-      180
-    ),
-    new THREE.MeshBasicMaterial({
-      color:0xffffff,
-      transparent:true,
-      opacity:.2
-    })
-  );
-
-  ring.rotation.x=Math.random()*Math.PI;
-  ring.rotation.y=Math.random()*Math.PI;
-  ring.rotation.z=Math.random()*Math.PI;
-
-  orbitGroup.add(ring);
-}
-
-
-// ======================================================
-// PARTICLES
-// ======================================================
-
-let particlePoints;
-
-function createParticles(count){
-
-  if(particlePoints){
-    scene.remove(particlePoints);
-    particlePoints.geometry.dispose();
-  }
-
-  const positions=new Float32Array(count*3);
-
-  for(let i=0;i<count;i++){
-
-    const radius=3+Math.random()*10;
-
-    const theta=Math.random()*Math.PI*2;
-
-    const phi=Math.acos(
-      2*Math.random()-1
-    );
-
-    positions[i*3]=
-      radius*Math.sin(phi)*Math.cos(theta);
-
-    positions[i*3+1]=
-      radius*Math.sin(phi)*Math.sin(theta);
-
-    positions[i*3+2]=
-      radius*Math.cos(phi);
-  }
-
-  const geometry=new THREE.BufferGeometry();
-
-  geometry.setAttribute(
-    "position",
-    new THREE.BufferAttribute(
-      positions,3
-    )
-  );
-
-  const material=new THREE.PointsMaterial({
-    color:0xffffff,
-    size:state.performance?.018:.026,
-    transparent:true,
-    opacity:.55,
-    depthWrite:false,
-    blending:THREE.AdditiveBlending
-  });
-
-  particlePoints=new THREE.Points(
-    geometry,
-    material
-  );
-
-  scene.add(particlePoints);
-}
-
-createParticles(state.density);
-
-
-// ======================================================
-// ENERGY FIELD
-// ======================================================
-
-const energyField=new THREE.Mesh(
-  new THREE.SphereGeometry(2.05,32,32),
   new THREE.MeshBasicMaterial({
+
     color:0xffffff,
+
     transparent:true,
+
     opacity:.025,
-    wireframe:false,
+
     side:THREE.DoubleSide
+
   })
+
 );
 
-system.add(energyField);
+system.add(energyShell);
 
 
-// ======================================================
-// MOUSE
-// ======================================================
-
-let mx=0,my=0;
-let tx=0,ty=0;
-
-window.addEventListener("mousemove",e=>{
-
-  mx=e.clientX/innerWidth-.5;
-  my=e.clientY/innerHeight-.5;
-
-});
-
-
-// ======================================================
-// DRAG ROTATION
-// ======================================================
-
-let dragging=false;
-let previousX=0;
-let previousY=0;
-let dragX=0;
-let dragY=0;
-
-canvas.addEventListener("pointerdown",e=>{
-  dragging=true;
-  previousX=e.clientX;
-  previousY=e.clientY;
-});
-
-window.addEventListener("pointerup",()=>{
-  dragging=false;
-});
-
-window.addEventListener("pointermove",e=>{
-
-  if(!dragging)return;
-
-  dragX+=(e.clientX-previousX)*.005;
-  dragY+=(e.clientY-previousY)*.005;
-
-  previousX=e.clientX;
-  previousY=e.clientY;
-
-});
-
-
-// ======================================================
-// WHEEL ZOOM
-// ======================================================
-
-window.addEventListener("wheel",e=>{
-
-  if(Math.abs(e.deltaY)<1)return;
-
-  state.zoom+=e.deltaY*.002;
-
-  state.zoom=Math.max(
-    3.5,
-    Math.min(10,state.zoom)
-  );
-
-},{passive:true});
-
-
-// ======================================================
-// TOUCH ZOOM / SWIPE
-// ======================================================
-
-let touchStart=0;
-
-window.addEventListener("touchstart",e=>{
-  if(e.touches.length===1)
-    touchStart=e.touches[0].clientY;
-},{passive:true});
-
-window.addEventListener("touchmove",e=>{
-
-  if(e.touches.length!==1)return;
-
-  const y=e.touches[0].clientY;
-
-  state.zoom+=(touchStart-y)*.003;
-
-  state.zoom=Math.max(
-    3.5,
-    Math.min(10,state.zoom)
-  );
-
-  touchStart=y;
-
-},{passive:true});
-
-
-// ======================================================
-// SCROLL
-// ======================================================
-
-let scrollProgress=0;
-
-window.addEventListener("scroll",()=>{
-
-  const max=
-    document.documentElement.scrollHeight-innerHeight;
-
-  scrollProgress=max>0?scrollY/max:0;
-
-  document.querySelector(".progress").style.width=
-    `${scrollProgress*100}%`;
-
-});
-
-
-// ======================================================
-// FPS
-// ======================================================
-
-let frames=0;
-let lastFPS=performance.now();
-let fps=60;
-
-setInterval(()=>{
-
-  const now=performance.now();
-
-  fps=Math.round(
-    frames*1000/(now-lastFPS)
-  );
-
-  frames=0;
-  lastFPS=now;
-
-  document.getElementById("fpsStat").textContent=
-    fps;
-
-},1000);
-
-
-// ======================================================
-// SIMULATION TIME
-// ======================================================
-
-let simSeconds=0;
-let lastTime=performance.now();
-
-function formatTime(seconds){
-
-  const h=Math.floor(seconds/3600);
-  const m=Math.floor((seconds%3600)/60);
-  const s=Math.floor(seconds%60);
-
-  return [
-    h,m,s
-  ].map(x=>String(x).padStart(2,"0")).join(":");
-}
-
-
-// ======================================================
-// ANIMATION
-// ======================================================
-
-function animate(){
-
-  requestAnimationFrame(animate);
-
-  frames++;
-
-  const now=performance.now();
-
-  const dt=Math.min(
-    (now-lastTime)/1000,
-    .1
-  );
-
-  lastTime=now;
-
-  simSeconds+=
-    dt*state.speed;
-
-  document.getElementById("simtime")
-    .textContent=
-    formatTime(simSeconds);
-
-
-  tx+=(mx-tx)*.04;
-  ty+=(my-ty)*.04;
-
-
-  // auto rotation
-
-  if(state.auto){
-
-    system.rotation.y+=
-      .002*state.speed;
-
-    system.rotation.x+=
-      .0007*state.speed;
-  }
-
-
-  // manual drag
-
-  system.rotation.y+=dragX;
-  system.rotation.x+=dragY;
-
-  dragX*=.94;
-  dragY*=.94;
-
-
-  // mouse parallax
-
-  system.rotation.y+=tx*.0015;
-  system.rotation.x+=ty*.001;
-
-
-  // core
-
-  core.rotation.z+=
-    .006*state.speed;
-
-  core.scale.setScalar(
-    1+
-    Math.sin(now*.001*state.speed)*.025*
-    state.en
+// ====
