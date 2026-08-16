@@ -2,633 +2,358 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
 <meta name="theme-color" content="#020308">
-<title>VANTEX — Beyond the Visible</title>
+<title>VANTEX // Deep Science</title>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-}
-
-html{
-  scroll-behavior:smooth;
-  background:#020308;
-}
-
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:#020308}
 body{
-  background:#020308;
-  color:#f5f7ff;
-  font-family:Inter,sans-serif;
-  overflow-x:hidden;
-  cursor:none;
+  background:#020308;color:#fff;
+  font-family:Inter,Arial,sans-serif;
+  overflow-x:hidden;cursor:none
+}
+button,input{font:inherit}
+button{cursor:none}
+
+#scene{
+  position:fixed;inset:0;width:100%;height:100%;
+  z-index:0
 }
 
-body:after{
-  content:"";
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:100;
+.noise{
+  position:fixed;inset:0;pointer-events:none;z-index:20;
   opacity:.035;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
-}
-
-#webgl{
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  z-index:0;
-  pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")
 }
 
 .cursor{
-  position:fixed;
-  width:9px;
-  height:9px;
-  border-radius:50%;
-  background:#fff;
+  position:fixed;width:7px;height:7px;border-radius:50%;
+  background:#fff;z-index:999;pointer-events:none;
+  transform:translate(-50%,-50%);mix-blend-mode:difference
+}
+.cursorRing{
+  position:fixed;width:34px;height:34px;border:1px solid #777;
+  border-radius:50%;z-index:998;pointer-events:none;
   transform:translate(-50%,-50%);
-  z-index:999;
-  pointer-events:none;
-  mix-blend-mode:difference;
+  transition:.2s
 }
-
-.cursor-ring{
-  position:fixed;
-  width:38px;
-  height:38px;
-  border:1px solid rgba(255,255,255,.5);
-  border-radius:50%;
-  transform:translate(-50%,-50%);
-  z-index:998;
-  pointer-events:none;
-  transition:
-    width .25s ease,
-    height .25s ease,
-    border-color .25s ease;
-}
-
-.cursor-ring.active{
-  width:65px;
-  height:65px;
-  border-color:#fff;
-}
+.cursorRing.big{width:62px;height:62px;border-color:#fff}
 
 .progress{
-  position:fixed;
-  top:0;
-  left:0;
-  width:0%;
-  height:2px;
-  background:#fff;
-  z-index:9999;
-  box-shadow:0 0 15px rgba(255,255,255,.8);
+  position:fixed;top:0;left:0;width:0;height:2px;
+  background:#fff;z-index:9999
 }
 
 nav{
-  position:fixed;
-  top:0;
-  left:0;
-  width:100%;
-  padding:28px 5vw;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  z-index:50;
-  mix-blend-mode:normal;
+  position:fixed;top:0;left:0;width:100%;
+  padding:25px 5vw;z-index:100;
+  display:flex;align-items:center;justify-content:space-between
 }
-
 .logo{
-  font-family:"Space Grotesk",sans-serif;
-  font-size:21px;
-  font-weight:800;
-  letter-spacing:.28em;
+  font-size:19px;font-weight:900;letter-spacing:.3em
 }
+.logo span{opacity:.3}
+.nav{
+  display:flex;gap:28px
+}
+.nav button{
+  border:0;background:none;color:#fff;
+  opacity:.55;font-size:9px;
+  letter-spacing:.2em;text-transform:uppercase
+}
+.nav button:hover{opacity:1}
 
-.logo span{
-  opacity:.45;
+.controls{
+  position:fixed;right:25px;top:90px;width:245px;
+  padding:18px;border:1px solid #ffffff1c;
+  background:#020308c7;backdrop-filter:blur(18px);
+  z-index:90;transition:.4s
 }
+.controls.hidden{transform:translateX(290px)}
+.controlTitle{
+  font-size:9px;letter-spacing:.25em;
+  color:#777;margin-bottom:15px
+}
+.row{
+  display:flex;align-items:center;
+  justify-content:space-between;
+  margin:12px 0
+}
+.row label{
+  font-size:9px;letter-spacing:.12em;
+  color:#999;text-transform:uppercase
+}
+.row span{font-size:9px;color:#fff}
+input[type=range]{width:105px;accent-color:#fff}
+.toggle{
+  width:32px;height:16px;border:1px solid #555;
+  border-radius:20px;background:#111;position:relative
+}
+.toggle:after{
+  content:"";position:absolute;width:10px;height:10px;
+  top:2px;left:2px;background:#666;border-radius:50%;
+  transition:.25s
+}
+.toggle.on:after{left:18px;background:#fff}
 
-.nav-links{
-  display:flex;
-  gap:34px;
-  list-style:none;
+.panelButtons{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;
+  margin-top:15px
 }
-
-.nav-links a{
-  color:#fff;
-  text-decoration:none;
-  font-size:10px;
-  letter-spacing:.2em;
-  text-transform:uppercase;
-  opacity:.6;
-  transition:.3s;
+.smallBtn{
+  border:1px solid #ffffff22;background:#ffffff08;
+  color:#aaa;padding:9px 5px;font-size:8px;
+  letter-spacing:.12em;text-transform:uppercase
 }
-
-.nav-links a:hover{
-  opacity:1;
-}
-
-.menu{
-  display:none;
-  width:36px;
-  height:36px;
-  border:1px solid rgba(255,255,255,.2);
-  align-items:center;
-  justify-content:center;
-}
-
-section{
-  position:relative;
-  z-index:2;
-}
+.smallBtn:hover{background:#fff;color:#000}
 
 .hero{
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  padding:0 8vw;
+  position:relative;z-index:3;min-height:100vh;
+  display:flex;align-items:center;
+  padding:0 8vw
 }
-
-.hero-content{
-  width:min(720px,90vw);
-  padding-top:60px;
+.heroContent{max-width:730px}
+.kicker{
+  color:#888;font-size:9px;letter-spacing:.4em;
+  text-transform:uppercase;margin-bottom:25px
 }
-
-.eyebrow{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  color:rgba(255,255,255,.5);
-  font-size:10px;
-  letter-spacing:.35em;
-  text-transform:uppercase;
-  margin-bottom:25px;
+h1{
+  font-size:clamp(65px,10vw,155px);
+  line-height:.78;letter-spacing:-.08em;
+  font-weight:600
 }
-
-.eyebrow:before{
-  content:"";
-  width:32px;
-  height:1px;
-  background:#fff;
-  opacity:.7;
-}
-
-.hero h1{
-  font-family:"Space Grotesk",sans-serif;
-  font-size:clamp(58px,9.7vw,155px);
-  line-height:.82;
-  letter-spacing:-.075em;
-  font-weight:600;
-  position:relative;
-}
-
-.hero h1 .outline{
+.outline{
   color:transparent;
-  -webkit-text-stroke:1px rgba(255,255,255,.55);
+  -webkit-text-stroke:1px #ffffff66
 }
-
-.hero-copy{
-  margin-top:38px;
-  width:440px;
-  max-width:90%;
-  color:rgba(255,255,255,.55);
-  font-size:13px;
-  line-height:1.9;
+.desc{
+  max-width:440px;margin-top:35px;
+  color:#777;font-size:12px;line-height:1.9
 }
-
-.hero-actions{
-  display:flex;
-  gap:14px;
-  margin-top:32px;
-}
-
+.actions{display:flex;gap:8px;margin-top:28px}
 .btn{
-  border:1px solid rgba(255,255,255,.25);
-  padding:15px 22px;
-  color:#fff;
-  text-decoration:none;
-  font-size:9px;
-  letter-spacing:.22em;
-  text-transform:uppercase;
-  transition:.35s;
-  backdrop-filter:blur(10px);
+  border:1px solid #ffffff33;
+  background:#ffffff08;color:#fff;
+  padding:14px 19px;font-size:8px;
+  letter-spacing:.2em;text-transform:uppercase
+}
+.btn.primary{background:#fff;color:#000}
+.btn:hover{transform:translateY(-3px)}
+
+.scroll{
+  position:absolute;bottom:30px;left:8vw;
+  color:#555;font-size:8px;letter-spacing:.3em
 }
 
-.btn.primary{
-  background:#fff;
-  color:#050509;
-}
-
-.btn:hover{
-  transform:translateY(-4px);
-  border-color:#fff;
-}
-
-.scroll-indicator{
-  position:absolute;
-  bottom:32px;
-  left:8vw;
-  display:flex;
-  align-items:center;
-  gap:15px;
-  color:rgba(255,255,255,.35);
-  font-size:8px;
-  letter-spacing:.3em;
-  text-transform:uppercase;
-}
-
-.scroll-line{
-  width:70px;
-  height:1px;
-  background:rgba(255,255,255,.3);
-  position:relative;
-  overflow:hidden;
-}
-
-.scroll-line:after{
-  content:"";
-  position:absolute;
-  left:-100%;
-  top:0;
-  width:100%;
-  height:100%;
-  background:#fff;
-  animation:lineMove 2s infinite;
-}
-
-@keyframes lineMove{
-  0%{left:-100%}
-  50%{left:0}
-  100%{left:100%}
-}
-
-.section{
-  min-height:100vh;
+section.content{
+  position:relative;z-index:4;min-height:100vh;
   padding:150px 8vw;
-  display:flex;
-  align-items:center;
+  background:linear-gradient(180deg,transparent,#020308 12%,#020308 88%,transparent)
 }
-
-.section-inner{
-  width:100%;
+.label{
+  color:#555;font-size:9px;letter-spacing:.3em;
+  text-transform:uppercase;margin-bottom:22px
 }
-
-.section-label{
-  font-size:9px;
-  letter-spacing:.35em;
-  text-transform:uppercase;
-  color:rgba(255,255,255,.35);
-  margin-bottom:25px;
+.title{
+  font-size:clamp(45px,7vw,100px);
+  letter-spacing:-.07em;line-height:.88;
+  font-weight:500
 }
-
-.big-title{
-  font-family:"Space Grotesk";
-  font-size:clamp(42px,7vw,105px);
-  line-height:.9;
-  letter-spacing:-.065em;
-  max-width:900px;
-  font-weight:500;
-}
-
-.big-title em{
-  color:rgba(255,255,255,.3);
-  font-style:normal;
-}
-
-.split{
-  display:grid;
-  grid-template-columns:1.15fr .85fr;
-  gap:10vw;
-  align-items:end;
-}
-
-.description{
-  color:rgba(255,255,255,.5);
-  font-size:13px;
-  line-height:2;
-  max-width:390px;
-}
+.muted{color:#555}
 
 .stats{
-  margin-top:90px;
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:1px;
-  background:rgba(255,255,255,.1);
+  margin-top:80px;display:grid;
+  grid-template-columns:repeat(4,1fr);gap:1px;
+  background:#ffffff12
 }
-
 .stat{
-  background:rgba(2,3,8,.75);
-  padding:35px;
-  min-height:145px;
-  backdrop-filter:blur(12px);
+  padding:28px;background:#020308dd;
+  min-height:125px
+}
+.num{
+  font-size:35px;letter-spacing:-.06em
+}
+.stat small{
+  color:#555;font-size:8px;
+  letter-spacing:.2em;text-transform:uppercase
 }
 
-.stat-number{
-  font-family:"Space Grotesk";
-  font-size:42px;
-  letter-spacing:-.06em;
+.explorer{
+  margin-top:100px;
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:15px
 }
-
-.stat-label{
-  color:rgba(255,255,255,.35);
-  font-size:8px;
-  letter-spacing:.25em;
-  text-transform:uppercase;
-  margin-top:12px;
-}
-
-.explore{
-  min-height:120vh;
-  padding:180px 8vw;
-}
-
-.explore-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:end;
-  margin-bottom:100px;
-}
-
-.explore-header h2{
-  font-family:"Space Grotesk";
-  font-size:clamp(45px,6vw,90px);
-  letter-spacing:-.06em;
-  font-weight:500;
-}
-
-.explore-header p{
-  width:260px;
-  color:rgba(255,255,255,.4);
-  font-size:11px;
-  line-height:1.8;
-}
-
-.cards{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-}
-
 .card{
-  min-height:470px;
-  border:1px solid rgba(255,255,255,.11);
-  background:linear-gradient(145deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
-  padding:30px;
-  position:relative;
-  overflow:hidden;
-  transition:.5s cubic-bezier(.2,.7,.2,1);
-  backdrop-filter:blur(14px);
+  min-height:380px;border:1px solid #ffffff15;
+  padding:25px;position:relative;
+  background:linear-gradient(145deg,#ffffff09,#ffffff01);
+  overflow:hidden;transition:.4s
 }
-
 .card:hover{
-  transform:translateY(-12px);
-  border-color:rgba(255,255,255,.4);
+  transform:translateY(-8px);
+  border-color:#ffffff55
 }
-
-.card-number{
-  font-size:9px;
-  letter-spacing:.3em;
-  color:rgba(255,255,255,.3);
-}
-
-.card-icon{
-  position:absolute;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  width:150px;
-  height:150px;
-  border:1px solid rgba(255,255,255,.2);
-  border-radius:50%;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-
-.card-icon:before,
-.card-icon:after{
-  content:"";
-  position:absolute;
-  inset:20px;
-  border:1px solid rgba(255,255,255,.25);
-  border-radius:50%;
-}
-
-.card-icon:after{
-  inset:-18px;
-  transform:rotate(55deg) scaleY(.3);
-}
-
+.cardNum{font-size:8px;color:#555;letter-spacing:.3em}
 .card h3{
-  position:absolute;
-  left:30px;
-  bottom:62px;
-  font-family:"Space Grotesk";
-  font-size:28px;
-  letter-spacing:-.04em;
+  position:absolute;bottom:65px;left:25px;
+  font-size:28px;letter-spacing:-.05em
+}
+.card p{
+  position:absolute;bottom:28px;left:25px;
+  color:#555;font-size:8px;letter-spacing:.18em
 }
 
-.card p{
-  position:absolute;
-  left:30px;
-  bottom:30px;
-  color:rgba(255,255,255,.35);
-  font-size:9px;
-  letter-spacing:.12em;
-  text-transform:uppercase;
+.dataBox{
+  margin-top:70px;border:1px solid #ffffff18;
+  padding:25px;background:#ffffff04
+}
+.dataGrid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:25px
+}
+.dataItem span{
+  display:block;color:#555;font-size:8px;
+  letter-spacing:.2em;text-transform:uppercase
+}
+.dataItem strong{
+  display:block;margin-top:8px;
+  font-size:22px;font-weight:500
 }
 
 .manifesto{
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  padding:160px 8vw;
+  min-height:100vh;display:flex;
+  align-items:center;padding:150px 8vw;
+  position:relative;z-index:4
 }
-
 .manifesto h2{
-  font-family:"Space Grotesk";
   font-size:clamp(48px,8vw,125px);
-  line-height:.9;
-  letter-spacing:-.075em;
-  font-weight:500;
-  max-width:1200px;
+  letter-spacing:-.08em;line-height:.86;
+  font-weight:500
+}
+.manifesto span{color:#333}
+
+footer{
+  position:relative;z-index:5;
+  border-top:1px solid #ffffff12;
+  padding:25px 8vw;
+  display:flex;justify-content:space-between;
+  color:#444;font-size:8px;
+  letter-spacing:.2em;text-transform:uppercase
 }
 
-.manifesto h2 span{
-  opacity:.22;
+.toast{
+  position:fixed;bottom:25px;left:50%;
+  transform:translate(-50%,20px);
+  background:#fff;color:#000;
+  padding:12px 18px;font-size:9px;
+  letter-spacing:.15em;z-index:1000;
+  opacity:0;transition:.3s;pointer-events:none
 }
-
-.final{
-  min-height:100vh;
-  padding:180px 8vw 80px;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-}
-
-.final-title{
-  font-family:"Space Grotesk";
-  font-size:clamp(55px,10vw,155px);
-  line-height:.8;
-  letter-spacing:-.08em;
-}
-
-.final-title span{
-  display:block;
-  color:transparent;
-  -webkit-text-stroke:1px rgba(255,255,255,.5);
-}
-
-.footer{
-  display:flex;
-  justify-content:space-between;
-  align-items:end;
-  border-top:1px solid rgba(255,255,255,.1);
-  padding-top:25px;
-  margin-top:150px;
-}
-
-.footer small{
-  color:rgba(255,255,255,.3);
-  font-size:8px;
-  letter-spacing:.25em;
-  text-transform:uppercase;
-}
-
-.reveal{
-  opacity:0;
-  transform:translateY(60px);
-  transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1);
-}
-
-.reveal.visible{
-  opacity:1;
-  transform:none;
-}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media(max-width:800px){
-
-  body{
-    cursor:auto;
-  }
-
-  .cursor,
-  .cursor-ring{
-    display:none;
-  }
-
-  nav{
-    padding:22px 6vw;
-  }
-
-  .nav-links{
-    display:none;
-  }
-
-  .menu{
-    display:flex;
-  }
-
-  .hero{
-    padding:0 6vw;
-  }
-
-  .hero h1{
-    font-size:19vw;
-  }
-
-  .hero-copy{
-    font-size:12px;
-  }
-
-  .section,
-  .explore,
-  .manifesto,
-  .final{
-    padding-left:6vw;
-    padding-right:6vw;
-  }
-
-  .split{
-    grid-template-columns:1fr;
-    gap:45px;
-  }
-
-  .stats{
-    grid-template-columns:1fr;
-    margin-top:60px;
-  }
-
-  .cards{
-    grid-template-columns:1fr;
-  }
-
-  .card{
-    min-height:400px;
-  }
-
-  .explore-header{
-    display:block;
-    margin-bottom:55px;
-  }
-
-  .explore-header p{
-    margin-top:25px;
-  }
-
-  .final{
-    min-height:90vh;
-  }
-
-  .footer{
-    display:block;
-  }
-
-  .footer small{
-    display:block;
-    margin-top:12px;
-  }
+  body{cursor:auto}
+  .cursor,.cursorRing{display:none}
+  .nav{display:none}
+  nav{padding:20px}
+  .controls{right:10px;top:70px;width:220px}
+  .hero{padding:0 6vw}
+  h1{font-size:19vw}
+  section.content,.manifesto{padding-left:6vw;padding-right:6vw}
+  .stats{grid-template-columns:1fr 1fr}
+  .explorer{grid-template-columns:1fr}
+  .dataGrid{grid-template-columns:1fr 1fr}
+  footer{padding:20px 6vw;display:block}
+  footer div+div{margin-top:10px}
 }
 </style>
 </head>
 
 <body>
 
-<div class="progress"></div>
+<canvas id="scene"></canvas>
+<div class="noise"></div>
 
 <div class="cursor"></div>
-<div class="cursor-ring"></div>
-
-<canvas id="webgl"></canvas>
+<div class="cursorRing"></div>
+<div class="progress"></div>
 
 <nav>
-  <div class="logo">VANTEX<span>/01</span></div>
+  <div class="logo">VANTEX<span>//01</span></div>
 
-  <ul class="nav-links">
-    <li><a href="#origin">Origin</a></li>
-    <li><a href="#systems">Systems</a></li>
-    <li><a href="#vision">Vision</a></li>
-  </ul>
+  <div class="nav">
+    <button data-scroll="top">HOME</button>
+    <button data-scroll="origin">ORIGIN</button>
+    <button data-scroll="systems">SYSTEMS</button>
+    <button data-scroll="vision">VISION</button>
+  </div>
 
-  <div class="menu">+</div>
+  <button class="btn" id="panelBtn">CONTROL</button>
 </nav>
 
 
+<!-- CONTROL CENTER -->
+<div class="controls" id="controls">
+
+  <div class="controlTitle">SIMULATION CONTROL</div>
+
+  <div class="row">
+    <label>Density</label>
+    <input id="density" type="range" min="1000" max="9000" step="500" value="5000">
+  </div>
+
+  <div class="row">
+    <label>Speed</label>
+    <input id="speed" type="range" min="0" max="3" step=".1" value="1">
+  </div>
+
+  <div class="row">
+    <label>Energy</label>
+    <input id="energy" type="range" min=".1" max="3" step=".1" value="1">
+  </div>
+
+  <div class="row">
+    <label>Gravity</label>
+    <div class="toggle on" id="gravity"></div>
+  </div>
+
+  <div class="row">
+    <label>Orbits</label>
+    <div class="toggle on" id="orbits"></div>
+  </div>
+
+  <div class="row">
+    <label>Wireframe</label>
+    <div class="toggle on" id="wire"></div>
+  </div>
+
+  <div class="row">
+    <label>Auto Rotate</label>
+    <div class="toggle on" id="auto"></div>
+  </div>
+
+  <div class="row">
+    <label>Performance</label>
+    <div class="toggle" id="performance"></div>
+  </div>
+
+  <div class="panelButtons">
+    <button class="smallBtn" id="reset">Reset</button>
+    <button class="smallBtn" id="fullscreen">Fullscreen</button>
+  </div>
+
+</div>
+
+
 <!-- HERO -->
-<section class="hero">
+<section class="hero" id="top">
 
-  <div class="hero-content reveal">
+  <div class="heroContent">
 
-    <div class="eyebrow">
-      Deep science / 01
+    <div class="kicker">
+      Experimental science interface / 2026
     </div>
 
     <h1>
@@ -636,68 +361,98 @@ section{
       <span class="outline">VISIBLE</span>
     </h1>
 
-    <p class="hero-copy">
-      VANTEX explores the hidden architecture of matter,
-      energy and consciousness through computational
-      science and immersive visualization.
+    <p class="desc">
+      VANTEX transforms complex scientific systems into
+      interactive spatial experiences. Enter the simulation
+      and explore matter, energy and the architecture
+      hidden beneath reality.
     </p>
 
-    <div class="hero-actions">
-      <a href="#origin" class="btn primary">Explore system</a>
-      <a href="#systems" class="btn">Research</a>
+    <div class="actions">
+      <button class="btn primary" id="enter">
+        ENTER SIMULATION
+      </button>
+      <button class="btn" id="data">
+        LIVE DATA
+      </button>
     </div>
 
   </div>
 
-  <div class="scroll-indicator">
-    <span>Scroll to enter</span>
-    <div class="scroll-line"></div>
-  </div>
+  <div class="scroll">SCROLL // EXPLORE</div>
 
 </section>
 
 
 <!-- ORIGIN -->
-<section class="section" id="origin">
+<section class="content" id="origin">
 
-  <div class="section-inner">
+  <div class="label">001 / ORIGIN</div>
 
-    <div class="section-label reveal">
-      001 / The beginning
+  <div class="title">
+    EVERYTHING<br>
+    <span class="muted">BEGINS</span><br>
+    WITH A QUESTION.
+  </div>
+
+  <div class="stats">
+
+    <div class="stat">
+      <div class="num" id="particleStat">5K</div>
+      <small>Particles</small>
     </div>
 
-    <div class="split">
-
-      <h2 class="big-title reveal">
-        EVERYTHING<br>
-        <em>BEGINS</em><br>
-        WITH A QUESTION.
-      </h2>
-
-      <p class="description reveal">
-        The universe appears chaotic only from a distance.
-        At smaller scales, patterns emerge. VANTEX studies
-        those patterns — transforming invisible scientific
-        systems into interactive spatial experiences.
-      </p>
-
+    <div class="stat">
+      <div class="num" id="fpsStat">60</div>
+      <small>FPS</small>
     </div>
 
-    <div class="stats reveal">
+    <div class="stat">
+      <div class="num" id="energyStat">100%</div>
+      <small>Energy</small>
+    </div>
 
-      <div class="stat">
-        <div class="stat-number">10⁹+</div>
-        <div class="stat-label">Particles simulated</div>
+    <div class="stat">
+      <div class="num" id="modeStat">ACTIVE</div>
+      <small>System</small>
+    </div>
+
+  </div>
+
+  <div class="dataBox">
+
+    <div class="label">REAL-TIME TELEMETRY</div>
+
+    <div class="dataGrid">
+
+      <div class="dataItem">
+        <span>Field strength</span>
+        <strong id="field">0.742</strong>
       </div>
 
-      <div class="stat">
-        <div class="stat-number">∞</div>
-        <div class="stat-label">Possible structures</div>
+      <div class="dataItem">
+        <span>Core temperature</span>
+        <strong id="temp">4,218 K</strong>
       </div>
 
-      <div class="stat">
-        <div class="stat-number">01</div>
-        <div class="stat-label">Unknown frontier</div>
+      <div class="dataItem">
+        <span>Orbital velocity</span>
+        <strong id="velocity">281 km/s</strong>
+      </div>
+
+      <div class="dataItem">
+        <span>Entropy</span>
+        <strong id="entropy">0.038</strong>
+      </div>
+
+      <div class="dataItem">
+        <span>Quantum state</span>
+        <strong id="quantum">STABLE</strong>
+      </div>
+
+      <div class="dataItem">
+        <span>Simulation time</span>
+        <strong id="simtime">00:00:00</strong>
       </div>
 
     </div>
@@ -708,59 +463,40 @@ section{
 
 
 <!-- SYSTEMS -->
-<section class="explore" id="systems">
+<section class="content" id="systems">
 
-  <div class="explore-header">
+  <div class="label">002 / SYSTEMS</div>
 
-    <div>
-      <div class="section-label reveal">
-        002 / Systems
-      </div>
-
-      <h2 class="reveal">
-        THREE<br>
-        DOMAINS.
-      </h2>
-    </div>
-
-    <p class="reveal">
-      From molecular structures to cosmic
-      fields, every layer reveals another
-      level of complexity.
-    </p>
-
+  <div class="title">
+    THREE<br>
+    <span class="muted">LAYERS.</span><br>
+    ONE SYSTEM.
   </div>
 
+  <div class="explorer">
 
-  <div class="cards">
-
-    <article class="card reveal">
-      <div class="card-number">01 — MATTER</div>
-
-      <div class="card-icon"></div>
-
+    <article class="card">
+      <div class="cardNum">01 // MATTER</div>
       <h3>Quantum Fields</h3>
-      <p>Structure / probability / interaction</p>
+      <p>PROBABILITY / PARTICLES / INTERACTION</p>
     </article>
 
-
-    <article class="card reveal">
-      <div class="card-number">02 — ENERGY</div>
-
-      <div class="card-icon"></div>
-
-      <h3>Living Systems</h3>
-      <p>Motion / adaptation / emergence</p>
+    <article class="card">
+      <div class="cardNum">02 // ENERGY</div>
+      <h3>Dynamic Fields</h3>
+      <p>FORCE / MOTION / EMERGENCE</p>
     </article>
 
-
-    <article class="card reveal">
-      <div class="card-number">03 — COSMOS</div>
-
-      <div class="card-icon"></div>
-
+    <article class="card">
+      <div class="cardNum">03 // COSMOS</div>
       <h3>Deep Space</h3>
-      <p>Gravity / time / scale</p>
+      <p>GRAVITY / TIME / SCALE</p>
+    </article>
+
+    <article class="card">
+      <div class="cardNum">04 // LIFE</div>
+      <h3>Living Systems</h3>
+      <p>ADAPTATION / NETWORKS / GROWTH</p>
     </article>
 
   </div>
@@ -768,10 +504,10 @@ section{
 </section>
 
 
-<!-- MANIFESTO -->
+<!-- VISION -->
 <section class="manifesto" id="vision">
 
-  <h2 class="reveal">
+  <h2>
     WE DON'T JUST<br>
     <span>OBSERVE</span> SCIENCE.<br>
     WE <span>ENTER</span> IT.
@@ -780,55 +516,44 @@ section{
 </section>
 
 
-<!-- FINAL -->
-<section class="final">
+<footer>
+  <div>VANTEX // Experimental Science Interface</div>
+  <div>All systems operational // 2026</div>
+</footer>
 
-  <div>
-    <div class="section-label reveal">
-      003 / Next frontier
-    </div>
-
-    <h2 class="final-title reveal">
-      EXPLORE
-      <span>THE UNKNOWN.</span>
-    </h2>
-  </div>
-
-  <footer class="footer">
-    <small>VANTEX — Experimental Science Interface</small>
-    <small>© 2026 / All systems active</small>
-  </footer>
-
-</section>
+<div class="toast" id="toast">SYSTEM UPDATED</div>
 
 
 <script type="module">
 
 import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
 
-// =====================================================
-// BASIC THREE.JS SETUP
-// =====================================================
+// ======================================================
+// STATE
+// ======================================================
 
-const canvas = document.querySelector('#webgl');
-
-const scene = new THREE.Scene();
-
-scene.fog = new THREE.FogExp2(0x020308,0.055);
-
-const camera = new THREE.PerspectiveCamera(
-  55,
-  innerWidth / innerHeight,
-  .1,
-  100
-);
-
-camera.position.set(0,0,7);
+const state={
+  density:5000,
+  speed:1,
+  energy:1,
+  gravity:true,
+  orbits:true,
+  wire:true,
+  auto:true,
+  performance:false,
+  zoom:7
+};
 
 
-const renderer = new THREE.WebGLRenderer({
+// ======================================================
+// THREE SETUP
+// ======================================================
+
+const canvas=document.getElementById("scene");
+
+const renderer=new THREE.WebGLRenderer({
   canvas,
   antialias:true,
   alpha:true,
@@ -836,406 +561,410 @@ const renderer = new THREE.WebGLRenderer({
 });
 
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(
-  Math.min(devicePixelRatio,1.7)
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+
+const scene=new THREE.Scene();
+
+const camera=new THREE.PerspectiveCamera(
+  55,
+  innerWidth/innerHeight,
+  .1,
+  100
 );
 
-renderer.outputColorSpace =
-  THREE.SRGBColorSpace;
+camera.position.z=7;
 
-
-// =====================================================
-// LIGHT
-// =====================================================
-
-const ambient =
-  new THREE.AmbientLight(0xffffff,.45);
+const ambient=new THREE.AmbientLight(
+  0xffffff,.6
+);
 
 scene.add(ambient);
 
-const point =
-  new THREE.PointLight(0xffffff,4,15);
+const light=new THREE.PointLight(
+  0xffffff,5,15
+);
 
-point.position.set(2,2,4);
-
-scene.add(point);
-
-
-// =====================================================
-// 01 — CENTRAL ENERGY CORE
-// =====================================================
-
-const coreGroup = new THREE.Group();
-
-scene.add(coreGroup);
+light.position.set(2,3,5);
+scene.add(light);
 
 
-const coreGeometry =
-  new THREE.IcosahedronGeometry(
-    1.15,
-    5
-  );
+// ======================================================
+// CORE
+// ======================================================
 
+const system=new THREE.Group();
+scene.add(system);
 
-const coreMaterial =
+const core=new THREE.Mesh(
+  new THREE.IcosahedronGeometry(1.15,5),
   new THREE.MeshStandardMaterial({
     color:0xffffff,
-    roughness:.18,
-    metalness:.75,
+    roughness:.2,
+    metalness:.7,
     transparent:true,
-    opacity:.82
-  });
+    opacity:.8,
+    emissive:0xffffff,
+    emissiveIntensity:.1
+  })
+);
+
+system.add(core);
 
 
-const core =
-  new THREE.Mesh(
-    coreGeometry,
-    coreMaterial
-  );
+// ======================================================
+// WIREFRAME
+// ======================================================
 
-coreGroup.add(core);
+const wire=new THREE.Mesh(
+  new THREE.IcosahedronGeometry(1.3,3),
+  new THREE.MeshBasicMaterial({
+    color:0xffffff,
+    wireframe:true,
+    transparent:true,
+    opacity:.2
+  })
+);
+
+system.add(wire);
 
 
-// wireframe shell
+// ======================================================
+// ORBITS
+// ======================================================
 
-const wire =
-  new THREE.Mesh(
-    new THREE.IcosahedronGeometry(1.28,3),
+const orbitGroup=new THREE.Group();
+
+system.add(orbitGroup);
+
+for(let i=0;i<6;i++){
+
+  const ring=new THREE.Mesh(
+    new THREE.TorusGeometry(
+      1.5+i*.25,
+      .008,
+      8,
+      180
+    ),
     new THREE.MeshBasicMaterial({
       color:0xffffff,
-      wireframe:true,
       transparent:true,
-      opacity:.17
+      opacity:.2
     })
   );
 
-coreGroup.add(wire);
-
-
-// =====================================================
-// 02 — ORBITAL RINGS
-// =====================================================
-
-const orbitGroup =
-  new THREE.Group();
-
-coreGroup.add(orbitGroup);
-
-
-for(let i=0;i<5;i++){
-
-  const ring =
-    new THREE.Mesh(
-      new THREE.TorusGeometry(
-        1.65 + i*.24,
-        .008,
-        8,
-        160
-      ),
-      new THREE.MeshBasicMaterial({
-        color:0xffffff,
-        transparent:true,
-        opacity:.18
-      })
-    );
-
-  ring.rotation.x =
-    Math.random()*Math.PI;
-
-  ring.rotation.y =
-    Math.random()*Math.PI;
-
-  ring.rotation.z =
-    Math.random()*Math.PI;
+  ring.rotation.x=Math.random()*Math.PI;
+  ring.rotation.y=Math.random()*Math.PI;
+  ring.rotation.z=Math.random()*Math.PI;
 
   orbitGroup.add(ring);
 }
 
 
-// =====================================================
-// 03 — PARTICLE UNIVERSE
-// =====================================================
+// ======================================================
+// PARTICLES
+// ======================================================
 
-const particleCount =
-  innerWidth < 700 ? 3500 : 7500;
+let particlePoints;
 
-const positions =
-  new Float32Array(
-    particleCount * 3
-  );
+function createParticles(count){
 
-const sizes =
-  new Float32Array(
-    particleCount
-  );
+  if(particlePoints){
+    scene.remove(particlePoints);
+    particlePoints.geometry.dispose();
+  }
 
+  const positions=new Float32Array(count*3);
 
-for(let i=0;i<particleCount;i++){
+  for(let i=0;i<count;i++){
 
-  const radius =
-    4 + Math.random()*12;
+    const radius=3+Math.random()*10;
 
-  const theta =
-    Math.random()*Math.PI*2;
+    const theta=Math.random()*Math.PI*2;
 
-  const phi =
-    Math.acos(
+    const phi=Math.acos(
       2*Math.random()-1
     );
 
-  positions[i*3] =
-    radius *
-    Math.sin(phi) *
-    Math.cos(theta);
+    positions[i*3]=
+      radius*Math.sin(phi)*Math.cos(theta);
 
-  positions[i*3+1] =
-    radius *
-    Math.sin(phi) *
-    Math.sin(theta);
+    positions[i*3+1]=
+      radius*Math.sin(phi)*Math.sin(theta);
 
-  positions[i*3+2] =
-    radius *
-    Math.cos(phi);
+    positions[i*3+2]=
+      radius*Math.cos(phi);
+  }
 
-  sizes[i] =
-    Math.random();
-}
+  const geometry=new THREE.BufferGeometry();
 
+  geometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(
+      positions,3
+    )
+  );
 
-const particleGeometry =
-  new THREE.BufferGeometry();
-
-particleGeometry.setAttribute(
-  'position',
-  new THREE.BufferAttribute(
-    positions,
-    3
-  )
-);
-
-particleGeometry.setAttribute(
-  'size',
-  new THREE.BufferAttribute(
-    sizes,
-    1
-);
-
-
-const particleMaterial =
-  new THREE.PointsMaterial({
+  const material=new THREE.PointsMaterial({
     color:0xffffff,
-    size:.025,
+    size:state.performance?.018:.026,
     transparent:true,
-    opacity:.5,
+    opacity:.55,
     depthWrite:false,
     blending:THREE.AdditiveBlending
   });
 
-
-const particles =
-  new THREE.Points(
-    particleGeometry,
-    particleMaterial
+  particlePoints=new THREE.Points(
+    geometry,
+    material
   );
 
-scene.add(particles);
+  scene.add(particlePoints);
+}
+
+createParticles(state.density);
 
 
-// =====================================================
-// 04 — DNA / HELIX STRUCTURE
-// =====================================================
+// ======================================================
+// ENERGY FIELD
+// ======================================================
 
-const helixGroup =
-  new THREE.Group();
-
-helixGroup.position.x = -4.2;
-helixGroup.position.y = -1.5;
-helixGroup.scale.setScalar(.65);
-
-scene.add(helixGroup);
-
-
-const helixMaterial =
+const energyField=new THREE.Mesh(
+  new THREE.SphereGeometry(2.05,32,32),
   new THREE.MeshBasicMaterial({
     color:0xffffff,
     transparent:true,
-    opacity:.28
-  });
-
-
-for(let i=0;i<70;i++){
-
-  const t =
-    i / 70 * Math.PI * 8;
-
-  const y =
-    i*.055 - 1.9;
-
-  const x1 =
-    Math.cos(t)*.7;
-
-  const z1 =
-    Math.sin(t)*.7;
-
-  const x2 =
-    Math.cos(t+Math.PI)*.7;
-
-  const z2 =
-    Math.sin(t+Math.PI)*.7;
-
-
-  const p1 =
-    new THREE.Mesh(
-      new THREE.SphereGeometry(.035,6,6),
-      helixMaterial
-    );
-
-  p1.position.set(
-    x1,
-    y,
-    z1
-  );
-
-  helixGroup.add(p1);
-
-
-  const p2 =
-    new THREE.Mesh(
-      new THREE.SphereGeometry(.035,6,6),
-      helixMaterial
-    );
-
-  p2.position.set(
-    x2,
-    y,
-    z2
-  );
-
-  helixGroup.add(p2);
-
-
-  if(i%4===0){
-
-    const bar =
-      new THREE.Mesh(
-        new THREE.CylinderGeometry(
-          .015,
-          .015,
-          1.4,
-          5
-        ),
-        helixMaterial
-      );
-
-    bar.rotation.z=Math.PI/2;
-
-    bar.rotation.y=t;
-
-    bar.position.y=y;
-
-    helixGroup.add(bar);
-  }
-}
-
-
-// =====================================================
-// 05 — FLOATING MICRO OBJECTS
-// =====================================================
-
-const microGroup =
-  new THREE.Group();
-
-scene.add(microGroup);
-
-
-for(let i=0;i<30;i++){
-
-  const geometry =
-    new THREE.IcosahedronGeometry(
-      .025 + Math.random()*.04,
-      1
-    );
-
-  const material =
-    new THREE.MeshBasicMaterial({
-      color:0xffffff,
-      transparent:true,
-      opacity:.4
-    });
-
-  const mesh =
-    new THREE.Mesh(
-      geometry,
-      material
-    );
-
-  mesh.position.set(
-    (Math.random()-.5)*8,
-    (Math.random()-.5)*6,
-    (Math.random()-.5)*5
-  );
-
-  microGroup.add(mesh);
-}
-
-
-// =====================================================
-// MOUSE INTERACTION
-// =====================================================
-
-let mouseX=0;
-let mouseY=0;
-
-let targetX=0;
-let targetY=0;
-
-window.addEventListener(
-  'mousemove',
-  e=>{
-
-    mouseX =
-      (e.clientX /
-      innerWidth - .5);
-
-    mouseY =
-      (e.clientY /
-      innerHeight - .5);
-
-  }
+    opacity:.025,
+    wireframe:false,
+    side:THREE.DoubleSide
+  })
 );
 
+system.add(energyField);
 
-// =====================================================
+
+// ======================================================
+// MOUSE
+// ======================================================
+
+let mx=0,my=0;
+let tx=0,ty=0;
+
+window.addEventListener("mousemove",e=>{
+
+  mx=e.clientX/innerWidth-.5;
+  my=e.clientY/innerHeight-.5;
+
+});
+
+
+// ======================================================
+// DRAG ROTATION
+// ======================================================
+
+let dragging=false;
+let previousX=0;
+let previousY=0;
+let dragX=0;
+let dragY=0;
+
+canvas.addEventListener("pointerdown",e=>{
+  dragging=true;
+  previousX=e.clientX;
+  previousY=e.clientY;
+});
+
+window.addEventListener("pointerup",()=>{
+  dragging=false;
+});
+
+window.addEventListener("pointermove",e=>{
+
+  if(!dragging)return;
+
+  dragX+=(e.clientX-previousX)*.005;
+  dragY+=(e.clientY-previousY)*.005;
+
+  previousX=e.clientX;
+  previousY=e.clientY;
+
+});
+
+
+// ======================================================
+// WHEEL ZOOM
+// ======================================================
+
+window.addEventListener("wheel",e=>{
+
+  if(Math.abs(e.deltaY)<1)return;
+
+  state.zoom+=e.deltaY*.002;
+
+  state.zoom=Math.max(
+    3.5,
+    Math.min(10,state.zoom)
+  );
+
+},{passive:true});
+
+
+// ======================================================
+// TOUCH ZOOM / SWIPE
+// ======================================================
+
+let touchStart=0;
+
+window.addEventListener("touchstart",e=>{
+  if(e.touches.length===1)
+    touchStart=e.touches[0].clientY;
+},{passive:true});
+
+window.addEventListener("touchmove",e=>{
+
+  if(e.touches.length!==1)return;
+
+  const y=e.touches[0].clientY;
+
+  state.zoom+=(touchStart-y)*.003;
+
+  state.zoom=Math.max(
+    3.5,
+    Math.min(10,state.zoom)
+  );
+
+  touchStart=y;
+
+},{passive:true});
+
+
+// ======================================================
 // SCROLL
-// =====================================================
+// ======================================================
 
 let scrollProgress=0;
 
-window.addEventListener(
-  'scroll',
-  ()=>{
+window.addEventListener("scroll",()=>{
 
-    const max =
-      document.documentElement.scrollHeight -
-      innerHeight;
+  const max=
+    document.documentElement.scrollHeight-innerHeight;
 
-    scrollProgress =
-      max > 0
-      ? scrollY/max
-      : 0;
+  scrollProgress=max>0?scrollY/max:0;
 
-    document.querySelector('.progress')
-      .style.width =
-      `${scrollProgress*100}%`;
+  document.querySelector(".progress").style.width=
+    `${scrollProgress*100}%`;
 
-  },
-  {passive:true}
-);
+});
 
 
-// =====================================================
-// ANIMATION LOOP
-// =====================================================
+// ======================================================
+// FPS
+// ======================================================
 
-const clock =
-  new THREE.
+let frames=0;
+let lastFPS=performance.now();
+let fps=60;
+
+setInterval(()=>{
+
+  const now=performance.now();
+
+  fps=Math.round(
+    frames*1000/(now-lastFPS)
+  );
+
+  frames=0;
+  lastFPS=now;
+
+  document.getElementById("fpsStat").textContent=
+    fps;
+
+},1000);
+
+
+// ======================================================
+// SIMULATION TIME
+// ======================================================
+
+let simSeconds=0;
+let lastTime=performance.now();
+
+function formatTime(seconds){
+
+  const h=Math.floor(seconds/3600);
+  const m=Math.floor((seconds%3600)/60);
+  const s=Math.floor(seconds%60);
+
+  return [
+    h,m,s
+  ].map(x=>String(x).padStart(2,"0")).join(":");
+}
+
+
+// ======================================================
+// ANIMATION
+// ======================================================
+
+function animate(){
+
+  requestAnimationFrame(animate);
+
+  frames++;
+
+  const now=performance.now();
+
+  const dt=Math.min(
+    (now-lastTime)/1000,
+    .1
+  );
+
+  lastTime=now;
+
+  simSeconds+=
+    dt*state.speed;
+
+  document.getElementById("simtime")
+    .textContent=
+    formatTime(simSeconds);
+
+
+  tx+=(mx-tx)*.04;
+  ty+=(my-ty)*.04;
+
+
+  // auto rotation
+
+  if(state.auto){
+
+    system.rotation.y+=
+      .002*state.speed;
+
+    system.rotation.x+=
+      .0007*state.speed;
+  }
+
+
+  // manual drag
+
+  system.rotation.y+=dragX;
+  system.rotation.x+=dragY;
+
+  dragX*=.94;
+  dragY*=.94;
+
+
+  // mouse parallax
+
+  system.rotation.y+=tx*.0015;
+  system.rotation.x+=ty*.001;
+
+
+  // core
+
+  core.rotation.z+=
+    .006*state.speed;
+
+  core.scale.setScalar(
+    1+
+    Math.sin(now*.001*state.speed)*.025*
+    state.en
